@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
-  static const String _defaultUrl = 'https://library-mathematics-chassis-trademarks.trycloudflare.com'; // Public HTTPS Backend
+  static const String _defaultUrl = 'https://investigator-gonna-recovery-epa.trycloudflare.com'; // Public HTTPS Backend
   String _baseUrl = _defaultUrl;
   String? _token;
 
@@ -18,11 +18,12 @@ class ApiService {
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     final savedUrl = prefs.getString('api_base_url');
-    // Guard against physical device trying to connect to localhost or 127.0.0.1
+    // Guard against physical device trying to connect to localhost, 127.0.0.1, or expired tunnel URLs
     if (savedUrl != null &&
         savedUrl.trim().isNotEmpty &&
         !savedUrl.contains('127.0.0.1') &&
-        !savedUrl.contains('localhost')) {
+        !savedUrl.contains('localhost') &&
+        !savedUrl.contains('library-mathematics-chassis-trademarks')) {
       _baseUrl = savedUrl.trim().replaceAll(RegExp(r'/+$'), '');
     } else {
       _baseUrl = _defaultUrl;
@@ -33,8 +34,8 @@ class ApiService {
 
   Future<void> setBaseUrl(String url) async {
     final trimmed = url.trim().replaceAll(RegExp(r'/+$'), '');
-    // If user enters localhost or 127.0.0.1, revert to default public HTTPS URL
-    if (trimmed.contains('127.0.0.1') || trimmed.contains('localhost')) {
+    // If user enters localhost or expired tunnel, revert to default public HTTPS URL
+    if (trimmed.contains('127.0.0.1') || trimmed.contains('localhost') || trimmed.contains('library-mathematics-chassis-trademarks')) {
       _baseUrl = _defaultUrl;
     } else {
       _baseUrl = trimmed.isNotEmpty ? trimmed : _defaultUrl;
