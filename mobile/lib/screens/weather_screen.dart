@@ -58,16 +58,20 @@ class _WeatherScreenState extends State<WeatherScreen> {
     final cam = _data?['camera_environmental_analysis'];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF090D16),
+      backgroundColor: const Color(0xFF070B14),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF0A101D),
         title: const Text('Weather & Atmospheric Telemetry', style: TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.bold)),
         actions: [
           IconButton(icon: const Icon(Icons.refresh, color: Colors.white70), onPressed: _load),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: const Color(0xFF1A263D)),
+        ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF0C8EE9)))
+          ? const Center(child: CircularProgressIndicator(color: Color(0xFF007DFE)))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -79,9 +83,14 @@ class _WeatherScreenState extends State<WeatherScreen> {
                       padding: const EdgeInsets.all(14),
                       margin: const EdgeInsets.only(bottom: 16),
                       decoration: BoxDecoration(
-                        color: Colors.orange.withValues(alpha: 0.15),
+                        color: const Color(0xFF0E1626),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.5)),
+                        border: Border(
+                          left: const BorderSide(color: Color(0xFFF59E0B), width: 3),
+                          top: BorderSide(color: Colors.orange.withValues(alpha: 0.2)),
+                          right: BorderSide(color: Colors.orange.withValues(alpha: 0.2)),
+                          bottom: BorderSide(color: Colors.orange.withValues(alpha: 0.2)),
+                        ),
                       ),
                       child: const Row(
                         children: [
@@ -111,9 +120,9 @@ class _WeatherScreenState extends State<WeatherScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF131B2E),
+                      color: const Color(0xFF0E1626),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF1E293B)),
+                      border: Border.all(color: const Color(0xFF1A263D)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,7 +144,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                         const SizedBox(height: 12),
                         Text(
                           _isOffline ? '—' : '${ext?['temperature_c'] ?? 18}°C',
-                          style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: const TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.white),
                         ),
                         Text(
                           _isOffline ? 'Weather telemetry offline' : (ext?['condition_name'] ?? 'Clear sky'),
@@ -163,9 +172,9 @@ class _WeatherScreenState extends State<WeatherScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF131B2E),
+                      color: const Color(0xFF0E1626),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF1E293B)),
+                      border: Border.all(color: const Color(0xFF1A263D)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,7 +208,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 10, color: Colors.white54)),
+        Text(label, style: const TextStyle(fontSize: 10, color: Color(0xFF64748B))),
         const SizedBox(height: 2),
         Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white, fontFamily: 'monospace')),
       ],

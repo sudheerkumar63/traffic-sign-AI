@@ -13,7 +13,8 @@ class CameraRecognitionScreen extends StatefulWidget {
   State<CameraRecognitionScreen> createState() => _CameraRecognitionScreenState();
 }
 
-class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
+class _CameraRecognitionScreenState extends State<CameraRecognitionScreen>
+    with TickerProviderStateMixin {
   final ImagePicker _picker = ImagePicker();
   Uint8List? _imageBytes;
   String? _imageName;
@@ -22,6 +23,26 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
   bool _isOfflineMode = false;
   String? _error;
   Map<String, dynamic>? _predictionResult;
+
+  // Animation controller for loading dots
+  late AnimationController _dotsController;
+  late Animation<int> _dotsAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _dotsController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+    _dotsAnimation = IntTween(begin: 0, end: 3).animate(_dotsController);
+  }
+
+  @override
+  void dispose() {
+    _dotsController.dispose();
+    super.dispose();
+  }
 
   Map<String, dynamic> _formatOfflineResult(OfflinePredictionResult off) {
     return {
@@ -153,34 +174,82 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF090D16),
+      backgroundColor: const Color(0xFF070B14),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
-        title: const Text('Camera Sign Recognition', style: TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: const Color(0xFF0A101D),
+        elevation: 0,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: const Color(0xFF1A263D)),
+        ),
+        leading: Padding(
+          padding: const EdgeInsets.all(10.0),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF007DFE), Color(0xFF00E5FF)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(Icons.traffic, color: Colors.white, size: 20),
+          ),
+        ),
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Sign Recognition',
+              style: TextStyle(
+                fontSize: 15,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              'GTSRB NEURAL CLASSIFIER',
+              style: TextStyle(
+                fontSize: 10,
+                letterSpacing: 1.2,
+                color: Color(0xFF64748B),
+                fontFamily: 'monospace',
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: _isOfflineMode ? 'Switch to Cloud Online' : 'Switch to On-Device Offline',
             icon: Icon(
               _isOfflineMode ? Icons.wifi_off : Icons.cloud_done,
-              color: _isOfflineMode ? Colors.orangeAccent : Colors.greenAccent,
+              color: _isOfflineMode ? const Color(0xFFF59E0B) : const Color(0xFF10B981),
             ),
             onPressed: () {
               setState(() => _isOfflineMode = !_isOfflineMode);
               if (_imageBytes != null) _runInference();
             },
           ),
-          Row(
-            children: [
-              const Text('Dual', style: TextStyle(fontSize: 11, color: Colors.white70)),
-              Switch(
-                value: _enhance,
-                onChanged: (val) {
-                  setState(() => _enhance = val);
-                  if (_imageBytes != null) _runInference();
-                },
-                activeThumbColor: const Color(0xFF0C8EE9),
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Enh',
+                  style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                ),
+                Switch(
+                  value: _enhance,
+                  onChanged: (val) {
+                    setState(() => _enhance = val);
+                    if (_imageBytes != null) _runInference();
+                  },
+                  activeTrackColor: const Color(0xFF007DFE),
+                  activeThumbColor: Colors.white,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -189,15 +258,27 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Model Status Bar
+            // Mode Status Bar
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFF131B2E),
+                gradient: _isOfflineMode
+                    ? LinearGradient(
+                        colors: [
+                          const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                          const Color(0xFF0E1626),
+                        ],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                      )
+                    : null,
+                color: _isOfflineMode ? null : const Color(0xFF0E1626),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: _isOfflineMode ? Colors.orangeAccent.withValues(alpha: 0.4) : const Color(0xFF1E293B),
+                  color: _isOfflineMode
+                      ? const Color(0xFFF59E0B).withValues(alpha: 0.5)
+                      : const Color(0xFF1A263D),
                 ),
               ),
               child: Row(
@@ -208,7 +289,9 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                       Icon(
                         _isOfflineMode ? Icons.offline_bolt : Icons.check_circle,
                         size: 14,
-                        color: _isOfflineMode ? Colors.orangeAccent : Colors.greenAccent,
+                        color: _isOfflineMode
+                            ? const Color(0xFFF59E0B)
+                            : const Color(0xFF10B981),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -216,7 +299,9 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                             ? 'Mode: On-Device ONNX (Offline)'
                             : 'Mode: Cloud PyTorch API (98.38% Acc)',
                         style: TextStyle(
-                          color: _isOfflineMode ? Colors.orangeAccent : Colors.white70,
+                          color: _isOfflineMode
+                              ? const Color(0xFFF59E0B)
+                              : const Color(0xFF94A3B8),
                           fontSize: 11,
                           fontFamily: 'monospace',
                           fontWeight: _isOfflineMode ? FontWeight.bold : FontWeight.normal,
@@ -227,7 +312,9 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                   Text(
                     _isOfflineMode ? 'Zero-Internet' : '43 Classes',
                     style: TextStyle(
-                      color: _isOfflineMode ? Colors.orangeAccent : const Color(0xFF0C8EE9),
+                      color: _isOfflineMode
+                          ? const Color(0xFFF59E0B)
+                          : const Color(0xFF007DFE),
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -238,29 +325,49 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
 
             // Viewfinder / Image Container
             Container(
-              height: 250,
+              height: 270,
               decoration: BoxDecoration(
-                color: const Color(0xFF131B2E),
+                color: const Color(0xFF0E1626),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFF1E293B)),
+                border: Border.all(color: const Color(0xFF1A263D)),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: _imageBytes != null
                     ? Image.memory(_imageBytes!, fit: BoxFit.contain)
-                    : Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.add_a_photo_outlined, size: 48, color: Colors.white24),
-                            const SizedBox(height: 12),
-                            const Text(
-                              'Capture a traffic sign image with camera\nor pick from device gallery',
-                              style: TextStyle(color: Colors.white54, fontSize: 12),
-                              textAlign: TextAlign.center,
+                    : Stack(
+                        children: [
+                          // Placeholder text
+                          Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.add_a_photo_outlined,
+                                  size: 48,
+                                  color: const Color(0xFF1A263D),
+                                ),
+                                const SizedBox(height: 12),
+                                const Text(
+                                  'Capture a traffic sign image with camera\nor pick from device gallery',
+                                  style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                          // Corner reticle overlay
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: _CornerReticlePainter(
+                                color: const Color(0xFF007DFE),
+                                strokeWidth: 2.5,
+                                cornerLength: 20,
+                                padding: 16,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
               ),
             ),
@@ -273,12 +380,17 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                   child: ElevatedButton.icon(
                     onPressed: _loading ? null : () => _pickImage(ImageSource.camera),
                     icon: const Icon(Icons.camera_alt, size: 18),
-                    label: const Text('Capture Camera', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                    label: const Text(
+                      'Capture Camera',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                    ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0C8EE9),
+                      backgroundColor: const Color(0xFF007DFE),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),
@@ -287,12 +399,17 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _loading ? null : () => _pickImage(ImageSource.gallery),
                     icon: const Icon(Icons.photo_library, size: 18, color: Colors.white),
-                    label: const Text('Select Gallery', style: TextStyle(fontSize: 13, color: Colors.white)),
+                    label: const Text(
+                      'Select Gallery',
+                      style: TextStyle(fontSize: 13, color: Colors.white),
+                    ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF1E293B)),
-                      backgroundColor: const Color(0xFF131B2E),
+                      side: const BorderSide(color: Color(0xFF1A263D)),
+                      backgroundColor: const Color(0xFF0E1626),
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),
@@ -300,34 +417,78 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
             ),
             const SizedBox(height: 16),
 
+            // Loading indicator with animated dots
             if (_loading) ...[
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24.0),
-                  child: Column(
-                    children: [
-                      CircularProgressIndicator(color: Color(0xFF0C8EE9)),
-                      SizedBox(height: 12),
-                      Text('Running dual-branch GTSRB CNN inference & AI restoration...', style: TextStyle(fontSize: 12, color: Colors.white60)),
-                    ],
-                  ),
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0E1626),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFF1A263D)),
+                ),
+                child: Column(
+                  children: [
+                    const SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF007DFE),
+                        strokeWidth: 2.5,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    AnimatedBuilder(
+                      animation: _dotsAnimation,
+                      builder: (context, _) {
+                        final dots = '.' * (_dotsAnimation.value + 1);
+                        return Text(
+                          'Analysing$dots',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Color(0xFF38BDF8),
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.5,
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Running dual-branch GTSRB CNN inference & AI restoration...',
+                      style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(height: 16),
             ],
 
+            // Error container with left accent border
             if (_error != null) ...[
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.15),
+                  color: Colors.red.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.redAccent.withValues(alpha: 0.5)),
+                  border: Border(
+                    left: const BorderSide(color: Colors.redAccent, width: 3),
+                    top: BorderSide(color: Colors.redAccent.withValues(alpha: 0.3)),
+                    right: BorderSide(color: Colors.redAccent.withValues(alpha: 0.3)),
+                    bottom: BorderSide(color: Colors.redAccent.withValues(alpha: 0.3)),
+                  ),
                 ),
                 child: Row(
                   children: [
                     const Icon(Icons.error_outline, color: Colors.redAccent, size: 20),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(_error!, style: const TextStyle(color: Colors.redAccent, fontSize: 12))),
+                    Expanded(
+                      child: Text(
+                        _error!,
+                        style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -376,25 +537,62 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Section label
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 3,
+                height: 16,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF007DFE), Color(0xFF00E5FF)],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                'INFERENCE RESULTS',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF94A3B8),
+                  letterSpacing: 1.4,
+                  fontFamily: 'monospace',
+                ),
+              ),
+            ],
+          ),
+        ),
+
         // 0. Offline Mode Badge
         if (data['is_offline'] == true)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Colors.orange.withValues(alpha: 0.15),
+              color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.5)),
+              border: Border(
+                left: const BorderSide(color: Color(0xFFF59E0B), width: 3),
+                top: BorderSide(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+                right: BorderSide(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+                bottom: BorderSide(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+              ),
             ),
             child: const Row(
               children: [
-                Icon(Icons.offline_pin, color: Colors.orangeAccent, size: 18),
+                Icon(Icons.offline_pin, color: Color(0xFFF59E0B), size: 18),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'PROCESSED OFFLINE ON-DEVICE (ONNX RT) • Zero-Cloud Dependency',
                     style: TextStyle(
-                      color: Colors.orangeAccent,
+                      color: Color(0xFFF59E0B),
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
@@ -404,15 +602,21 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
               ],
             ),
           ),
+
         // 1. Critical Quality Warning Banner
         if (isInsufficient)
           Container(
             padding: const EdgeInsets.all(12),
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Colors.red.withValues(alpha: 0.25),
+              color: Colors.red.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.redAccent),
+              border: Border(
+                left: const BorderSide(color: Colors.redAccent, width: 3),
+                top: BorderSide(color: Colors.redAccent.withValues(alpha: 0.4)),
+                right: BorderSide(color: Colors.redAccent.withValues(alpha: 0.4)),
+                bottom: BorderSide(color: Colors.redAccent.withValues(alpha: 0.4)),
+              ),
             ),
             child: const Row(
               children: [
@@ -421,7 +625,11 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                 Expanded(
                   child: Text(
                     'Image quality insufficient for reliable recognition.',
-                    style: TextStyle(color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: Colors.redAccent,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -432,18 +640,23 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
             padding: const EdgeInsets.all(12),
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Colors.amber.withValues(alpha: 0.2),
+              color: const Color(0xFFF59E0B).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.amberAccent.withValues(alpha: 0.5)),
+              border: Border(
+                left: const BorderSide(color: Color(0xFFF59E0B), width: 3),
+                top: BorderSide(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+                right: BorderSide(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+                bottom: BorderSide(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+              ),
             ),
             child: const Row(
               children: [
-                Icon(Icons.warning_amber_rounded, color: Colors.amberAccent, size: 20),
+                Icon(Icons.warning_amber_rounded, color: Color(0xFFF59E0B), size: 20),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Uncertainty Warning: Model confidence is below 60%. The sign image may be degraded or ambiguous.',
-                    style: TextStyle(color: Colors.amberAccent, fontSize: 11),
+                    style: TextStyle(color: Color(0xFFF59E0B), fontSize: 11),
                   ),
                 ),
               ],
@@ -457,17 +670,17 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
             margin: const EdgeInsets.only(bottom: 14),
             decoration: BoxDecoration(
               color: comp['status'] == 'improved'
-                  ? Colors.green.withValues(alpha: 0.15)
+                  ? const Color(0xFF10B981).withValues(alpha: 0.1)
                   : comp['status'] == 'reduced'
-                  ? Colors.amber.withValues(alpha: 0.15)
-                  : const Color(0xFF131B2E),
+                  ? const Color(0xFFF59E0B).withValues(alpha: 0.1)
+                  : const Color(0xFF0E1626),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: comp['status'] == 'improved'
-                    ? Colors.greenAccent.withValues(alpha: 0.4)
+                    ? const Color(0xFF10B981).withValues(alpha: 0.4)
                     : comp['status'] == 'reduced'
-                    ? Colors.amberAccent.withValues(alpha: 0.4)
-                    : const Color(0xFF1E293B),
+                    ? const Color(0xFFF59E0B).withValues(alpha: 0.4)
+                    : const Color(0xFF1A263D),
               ),
             ),
             child: Column(
@@ -479,17 +692,25 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                     Row(
                       children: [
                         Icon(
-                          comp['status'] == 'improved' ? Icons.trending_up : Icons.trending_down,
-                          color: comp['status'] == 'improved' ? Colors.greenAccent : Colors.amberAccent,
+                          comp['status'] == 'improved'
+                              ? Icons.trending_up
+                              : Icons.trending_down,
+                          color: comp['status'] == 'improved'
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFFF59E0B),
                           size: 18,
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          comp['same_class_predicted'] ? 'PREDICTIONS AGREE' : 'CLASS SHIFT DETECTED',
+                          comp['same_class_predicted']
+                              ? 'PREDICTIONS AGREE'
+                              : 'CLASS SHIFT DETECTED',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: comp['same_class_predicted'] ? Colors.greenAccent : Colors.amberAccent,
+                            color: comp['same_class_predicted']
+                                ? const Color(0xFF10B981)
+                                : const Color(0xFFF59E0B),
                             letterSpacing: 0.8,
                           ),
                         ),
@@ -501,7 +722,9 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         fontFamily: 'monospace',
-                        color: comp['status'] == 'improved' ? Colors.greenAccent : Colors.amberAccent,
+                        color: comp['status'] == 'improved'
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFFF59E0B),
                       ),
                     ),
                   ],
@@ -509,7 +732,7 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                 const SizedBox(height: 6),
                 Text(
                   comp['summary'] ?? '',
-                  style: const TextStyle(fontSize: 11, color: Colors.white70),
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
                 ),
               ],
             ),
@@ -520,9 +743,14 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
           padding: const EdgeInsets.all(14),
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFF131B2E),
+            color: const Color(0xFF0E1626),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF1E293B)),
+            border: Border(
+              left: const BorderSide(color: Color(0xFF10B981), width: 3),
+              top: const BorderSide(color: Color(0xFF1A263D)),
+              right: const BorderSide(color: Color(0xFF1A263D)),
+              bottom: const BorderSide(color: Color(0xFF1A263D)),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -530,17 +758,32 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('BRANCH 1: ORIGINAL IMAGE (RAW)', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white54, letterSpacing: 0.8)),
+                  const Text(
+                    'BRANCH 1: ORIGINAL IMAGE (RAW)',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF94A3B8),
+                      letterSpacing: 0.8,
+                    ),
+                  ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: Colors.green.withValues(alpha: 0.2),
+                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.4)),
+                      border: Border.all(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.5),
+                      ),
                     ),
                     child: Text(
                       '${((orig['confidence'] as num) * 100).toStringAsFixed(1)}% Conf',
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.greenAccent, fontFamily: 'monospace'),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF10B981),
+                        fontFamily: 'monospace',
+                      ),
                     ),
                   ),
                 ],
@@ -548,16 +791,23 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
               const SizedBox(height: 8),
               Text(
                 orig['class_name'],
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
               Text(
                 'Class #${orig['class_id']} • ${orig['category'] ?? 'General'}',
-                style: const TextStyle(fontSize: 11, color: Colors.white60),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
               ),
               const SizedBox(height: 10),
 
               // Top 5 Candidates
-              const Text('Top-5 Softmax Distribution (Original):', style: TextStyle(fontSize: 10, color: Colors.white38)),
+              const Text(
+                'Top-5 Softmax Distribution (Original):',
+                style: TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+              ),
               const SizedBox(height: 4),
               ...(orig['top5'] as List).take(5).map((item) {
                 final pct = (item['percentage'] as num).toDouble();
@@ -567,19 +817,30 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                     children: [
                       Expanded(
                         flex: 3,
-                        child: Text(item['class_name'], style: const TextStyle(color: Colors.white70, fontSize: 11), overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          item['class_name'],
+                          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       Expanded(
                         flex: 2,
                         child: LinearProgressIndicator(
                           value: pct / 100,
-                          backgroundColor: const Color(0xFF090D16),
-                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.white38),
+                          backgroundColor: const Color(0xFF070B14),
+                          valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF10B981)),
                           minHeight: 4,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text('${pct.toStringAsFixed(0)}%', style: const TextStyle(color: Colors.white54, fontSize: 10, fontFamily: 'monospace')),
+                      Text(
+                        '${pct.toStringAsFixed(0)}%',
+                        style: const TextStyle(
+                          color: Color(0xFF64748B),
+                          fontSize: 10,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
                     ],
                   ),
                 );
@@ -594,9 +855,14 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
             padding: const EdgeInsets.all(14),
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFF131B2E),
+              color: const Color(0xFF0E1626),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF0C8EE9).withValues(alpha: 0.5)),
+              border: Border(
+                left: const BorderSide(color: Color(0xFF007DFE), width: 3),
+                top: BorderSide(color: const Color(0xFF007DFE).withValues(alpha: 0.3)),
+                right: BorderSide(color: const Color(0xFF007DFE).withValues(alpha: 0.3)),
+                bottom: BorderSide(color: const Color(0xFF007DFE).withValues(alpha: 0.3)),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -608,19 +874,34 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                       children: [
                         Icon(Icons.auto_awesome, size: 14, color: Color(0xFF38BDF8)),
                         SizedBox(width: 4),
-                        Text('BRANCH 2: AI-ENHANCED IMAGE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF38BDF8), letterSpacing: 0.8)),
+                        Text(
+                          'BRANCH 2: AI-ENHANCED IMAGE',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF38BDF8),
+                            letterSpacing: 0.8,
+                          ),
+                        ),
                       ],
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0C8EE9).withValues(alpha: 0.25),
+                        color: const Color(0xFF007DFE).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.5)),
+                        border: Border.all(
+                          color: const Color(0xFF38BDF8).withValues(alpha: 0.5),
+                        ),
                       ),
                       child: Text(
                         '${((enhanced['confidence'] as num) * 100).toStringAsFixed(1)}% Conf',
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF38BDF8), fontFamily: 'monospace'),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF38BDF8),
+                          fontFamily: 'monospace',
+                        ),
                       ),
                     ),
                   ],
@@ -628,7 +909,11 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                 const SizedBox(height: 8),
                 Text(
                   enhanced['class_name'],
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
                 Text(
                   'Class #${enhanced['class_id']} • ${enhanced['category'] ?? 'General'}',
@@ -640,9 +925,11 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                     height: 100,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF090D16),
+                      color: const Color(0xFF070B14),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF0C8EE9).withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: const Color(0xFF007DFE).withValues(alpha: 0.3),
+                      ),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
@@ -653,7 +940,10 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                 const SizedBox(height: 10),
 
                 // Top 5 Candidates (Enhanced)
-                const Text('Top-5 Softmax Distribution (Enhanced):', style: TextStyle(fontSize: 10, color: Colors.white38)),
+                const Text(
+                  'Top-5 Softmax Distribution (Enhanced):',
+                  style: TextStyle(fontSize: 10, color: Color(0xFF64748B)),
+                ),
                 const SizedBox(height: 4),
                 ...(enhanced['top5'] as List).take(5).map((item) {
                   final pct = (item['percentage'] as num).toDouble();
@@ -663,19 +953,30 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
                       children: [
                         Expanded(
                           flex: 3,
-                          child: Text(item['class_name'], style: const TextStyle(color: Colors.white70, fontSize: 11), overflow: TextOverflow.ellipsis),
+                          child: Text(
+                            item['class_name'],
+                            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         Expanded(
                           flex: 2,
                           child: LinearProgressIndicator(
                             value: pct / 100,
-                            backgroundColor: const Color(0xFF090D16),
-                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF0C8EE9)),
+                            backgroundColor: const Color(0xFF070B14),
+                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF007DFE)),
                             minHeight: 4,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text('${pct.toStringAsFixed(0)}%', style: const TextStyle(color: Colors.white54, fontSize: 10, fontFamily: 'monospace')),
+                        Text(
+                          '${pct.toStringAsFixed(0)}%',
+                          style: const TextStyle(
+                            color: Color(0xFF64748B),
+                            fontSize: 10,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
                       ],
                     ),
                   );
@@ -690,9 +991,12 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
             Navigator.pushNamed(context, '/enhancement');
           },
           icon: const Icon(Icons.fullscreen, size: 16, color: Color(0xFF38BDF8)),
-          label: const Text('Inspect 4-View Metrics & Applied Pipeline Steps', style: TextStyle(fontSize: 12, color: Color(0xFF38BDF8))),
+          label: const Text(
+            'Inspect 4-View Metrics & Applied Pipeline Steps',
+            style: TextStyle(fontSize: 12, color: Color(0xFF38BDF8)),
+          ),
           style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: Color(0xFF0C8EE9)),
+            side: const BorderSide(color: Color(0xFF007DFE)),
             padding: const EdgeInsets.symmetric(vertical: 12),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -707,9 +1011,14 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.red.shade900.withValues(alpha: 0.25),
+        color: Colors.red.shade900.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.redAccent.withValues(alpha: 0.7), width: 1.5),
+        border: Border(
+          left: const BorderSide(color: Colors.redAccent, width: 3),
+          top: BorderSide(color: Colors.redAccent.withValues(alpha: 0.5)),
+          right: BorderSide(color: Colors.redAccent.withValues(alpha: 0.5)),
+          bottom: BorderSide(color: Colors.redAccent.withValues(alpha: 0.5)),
+        ),
       ),
       child: Row(
         children: [
@@ -746,16 +1055,24 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.amber.shade900.withValues(alpha: 0.2),
+        color: const Color(0xFFF59E0B).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.amber.withValues(alpha: 0.6)),
+        border: Border(
+          left: const BorderSide(color: Color(0xFFF59E0B), width: 3),
+          top: BorderSide(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+          right: BorderSide(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+          bottom: BorderSide(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+        ),
       ),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded, color: Colors.amber, size: 20),
+          const Icon(Icons.warning_amber_rounded, color: Color(0xFFF59E0B), size: 20),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(message, style: const TextStyle(color: Colors.amber, fontSize: 12)),
+            child: Text(
+              message,
+              style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 12),
+            ),
           ),
         ],
       ),
@@ -768,9 +1085,14 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF0C8EE9).withValues(alpha: 0.15),
+        color: const Color(0xFF007DFE).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF0C8EE9).withValues(alpha: 0.5)),
+        border: Border(
+          left: const BorderSide(color: Color(0xFF00E5FF), width: 3),
+          top: BorderSide(color: const Color(0xFF007DFE).withValues(alpha: 0.3)),
+          right: BorderSide(color: const Color(0xFF007DFE).withValues(alpha: 0.3)),
+          bottom: BorderSide(color: const Color(0xFF007DFE).withValues(alpha: 0.3)),
+        ),
       ),
       child: Row(
         children: [
@@ -786,4 +1108,57 @@ class _CameraRecognitionScreenState extends State<CameraRecognitionScreen> {
       ),
     );
   }
+}
+
+/// Custom painter for the corner reticle overlay on the viewfinder
+class _CornerReticlePainter extends CustomPainter {
+  final Color color;
+  final double strokeWidth;
+  final double cornerLength;
+  final double padding;
+
+  const _CornerReticlePainter({
+    required this.color,
+    required this.strokeWidth,
+    required this.cornerLength,
+    required this.padding,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    final left = padding;
+    final top = padding;
+    final right = size.width - padding;
+    final bottom = size.height - padding;
+    final len = cornerLength;
+
+    // Top-left
+    canvas.drawLine(Offset(left, top + len), Offset(left, top), paint);
+    canvas.drawLine(Offset(left, top), Offset(left + len, top), paint);
+
+    // Top-right
+    canvas.drawLine(Offset(right - len, top), Offset(right, top), paint);
+    canvas.drawLine(Offset(right, top), Offset(right, top + len), paint);
+
+    // Bottom-left
+    canvas.drawLine(Offset(left, bottom - len), Offset(left, bottom), paint);
+    canvas.drawLine(Offset(left, bottom), Offset(left + len, bottom), paint);
+
+    // Bottom-right
+    canvas.drawLine(Offset(right - len, bottom), Offset(right, bottom), paint);
+    canvas.drawLine(Offset(right, bottom), Offset(right, bottom - len), paint);
+  }
+
+  @override
+  bool shouldRepaint(_CornerReticlePainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.strokeWidth != strokeWidth ||
+      oldDelegate.cornerLength != cornerLength ||
+      oldDelegate.padding != padding;
 }

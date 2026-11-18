@@ -56,23 +56,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final comp = _testResult?['components'];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF090D16),
+      backgroundColor: const Color(0xFF070B14),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF0A101D),
         title: const Text('Settings & Diagnostics', style: TextStyle(fontSize: 16, color: Colors.white)),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFF1A263D)),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Dedicated Connection Test Card (Requirement 13)
+            // Dedicated Connection Test Card
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF131B2E),
+                color: const Color(0xFF0E1626),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF1E293B)),
+                border: Border.all(color: const Color(0xFF1A263D)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,11 +86,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       const Text(
                         'BACKEND CONNECTION AUDIT',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white38, letterSpacing: 1.1),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B), letterSpacing: 1.1),
                       ),
                       Text(
                         _testResult != null ? '${_testResult!['latency_ms']} ms' : '—',
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.greenAccent, fontFamily: 'monospace'),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF10B981),
+                          fontFamily: 'monospace',
+                        ),
                       ),
                     ],
                   ),
@@ -122,7 +131,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           : const Icon(Icons.refresh, size: 16),
                       label: Text(_testing ? 'Testing Live Connections...' : 'Test All Connections'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0C8EE9),
+                        backgroundColor: const Color(0xFF007DFE),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -137,24 +146,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF131B2E),
+                color: const Color(0xFF0E1626),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF1E293B)),
+                border: Border.all(color: const Color(0xFF1A263D)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('SERVER ENDPOINT URL', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white38, letterSpacing: 1.1)),
+                  const Text(
+                    'SERVER ENDPOINT URL',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B), letterSpacing: 1.1),
+                  ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: _urlController,
                     style: const TextStyle(color: Colors.white, fontSize: 13, fontFamily: 'monospace'),
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: const Color(0xFF090D16),
+                      fillColor: const Color(0xFF070B14),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: Color(0xFF007DFE), width: 1.5),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: Color(0xFF1A263D)),
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFF1E293B)),
+                        borderSide: const BorderSide(color: Color(0xFF1A263D)),
                       ),
                       hintText: 'http://10.0.2.2:8000',
                       hintStyle: const TextStyle(color: Colors.white30),
@@ -163,22 +183,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 6),
                   const Text(
                     'Use 10.0.2.2:8000 for standard Android Emulator, host LAN IP (192.168.x.x) for physical phone, or https:// URL for production server.',
-                    style: TextStyle(fontSize: 10, color: Colors.white54, height: 1.4),
+                    style: TextStyle(fontSize: 10, color: Color(0xFF64748B), height: 1.4),
                   ),
                   const SizedBox(height: 12),
                   if (_saved) ...[
-                    const Text('Saved and re-testing...', style: TextStyle(color: Colors.greenAccent, fontSize: 11)),
+                    const Text('Saved and re-testing...', style: TextStyle(color: Color(0xFF10B981), fontSize: 11)),
                     const SizedBox(height: 8),
                   ],
                   SizedBox(
                     width: double.infinity,
-                    child: OutlinedButton(
+                    child: ElevatedButton(
                       onPressed: _saveUrl,
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF0C8EE9)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF007DFE),
+                        foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      child: const Text('Save & Apply Endpoint', style: TextStyle(fontSize: 12, color: Color(0xFF38BDF8))),
+                      child: const Text('Save & Apply Endpoint', style: TextStyle(fontSize: 12)),
                     ),
                   ),
                 ],
@@ -213,7 +234,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: Colors.white70)),
+          Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
           Row(
             children: [
               Icon(

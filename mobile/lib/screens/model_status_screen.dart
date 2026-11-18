@@ -42,16 +42,20 @@ class _ModelStatusScreenState extends State<ModelStatusScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF090D16),
+      backgroundColor: const Color(0xFF070B14),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF0A101D),
         title: const Text('Model Checkpoints & Status', style: TextStyle(fontSize: 16, color: Colors.white)),
         actions: [
           IconButton(icon: const Icon(Icons.refresh, color: Colors.white70), onPressed: _load),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: const Color(0xFF1A263D)),
+        ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF0C8EE9)))
+          ? const Center(child: CircularProgressIndicator(color: Color(0xFF007DFE)))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -62,7 +66,7 @@ class _ModelStatusScreenState extends State<ModelStatusScreen> {
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF0C8EE9), Color(0xFF0359A1)],
+                        colors: [Color(0xFF007DFE), Color(0xFF0057B3)],
                       ),
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -154,9 +158,12 @@ class _ModelStatusScreenState extends State<ModelStatusScreen> {
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF131B2E),
+                        color: const Color(0xFF0E1626),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: isActive ? const Color(0xFF0C8EE9) : const Color(0xFF1E293B)),
+                        border: Border.all(
+                          color: isActive ? const Color(0xFF007DFE) : const Color(0xFF1A263D),
+                          width: isActive ? 1.5 : 1.0,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,7 +175,7 @@ class _ModelStatusScreenState extends State<ModelStatusScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: isActive ? Colors.green.withValues(alpha: 0.2) : const Color(0xFF1E293B),
+                                  color: isActive ? const Color(0xFF10B981).withValues(alpha: 0.2) : const Color(0xFF1A263D),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
@@ -176,7 +183,7 @@ class _ModelStatusScreenState extends State<ModelStatusScreen> {
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: isActive ? Colors.greenAccent : Colors.white60,
+                                    color: isActive ? const Color(0xFF10B981) : Colors.white60,
                                   ),
                                 ),
                               ),

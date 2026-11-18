@@ -42,13 +42,61 @@ class TrafficSignMobileApp extends StatelessWidget {
       title: 'Traffic Sign AI',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        useMaterial3: true,
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF090D16),
-        primaryColor: const Color(0xFF0C8EE9),
+        scaffoldBackgroundColor: const Color(0xFF070B14),
+        primaryColor: const Color(0xFF007DFE),
         colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF0C8EE9),
-          secondary: Color(0xFF38BDF8),
-          surface: Color(0xFF131B2E),
+          primary: Color(0xFF007DFE),
+          secondary: Color(0xFF00E5FF),
+          surface: Color(0xFF0E1626),
+          surfaceContainerHighest: Color(0xFF152238),
+          outline: Color(0xFF1E2F4D),
+          outlineVariant: Color(0xFF142034),
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF0A101D),
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+          iconTheme: IconThemeData(color: Colors.white),
+          titleTextStyle: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+            letterSpacing: 0.2,
+          ),
+        ),
+        cardTheme: CardThemeData(
+          color: const Color(0xFF0E1626),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: Color(0xFF1E2F4D), width: 1),
+          ),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            elevation: 0,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            side: const BorderSide(color: Color(0xFF1E2F4D)),
+            textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+        snackBarTheme: SnackBarThemeData(
+          backgroundColor: const Color(0xFF0E1626),
+          contentTextStyle: const TextStyle(color: Colors.white, fontSize: 13),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: Color(0xFF1E2F4D)),
+          ),
+          behavior: SnackBarBehavior.floating,
         ),
         fontFamily: 'Roboto',
       ),

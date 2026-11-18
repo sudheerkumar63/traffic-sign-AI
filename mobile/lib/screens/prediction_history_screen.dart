@@ -140,13 +140,23 @@ class _PredictionHistoryScreenState extends State<PredictionHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF090D16),
+      backgroundColor: const Color(0xFF070B14),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
-        title: const Text('Prediction History', style: TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.bold)),
+        backgroundColor: const Color(0xFF0A101D),
+        title: const Text(
+          'Prediction Log',
+          style: TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.bold),
+        ),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh, color: Colors.white70), onPressed: _load),
+          IconButton(
+            icon: const Icon(Icons.refresh, color: Colors.white),
+            onPressed: _load,
+          ),
         ],
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFF1A263D)),
+        ),
       ),
       body: Column(
         children: [
@@ -156,9 +166,14 @@ class _PredictionHistoryScreenState extends State<PredictionHistoryScreen> {
               margin: const EdgeInsets.all(12),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
+                color: const Color(0xFF0E1626),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.5)),
+                border: Border(
+                  left: const BorderSide(color: Colors.orangeAccent, width: 3),
+                  top: BorderSide(color: Colors.orangeAccent.withValues(alpha: 0.3)),
+                  right: BorderSide(color: Colors.orangeAccent.withValues(alpha: 0.3)),
+                  bottom: BorderSide(color: Colors.orangeAccent.withValues(alpha: 0.3)),
+                ),
               ),
               child: Row(
                 children: [
@@ -183,14 +198,14 @@ class _PredictionHistoryScreenState extends State<PredictionHistoryScreen> {
                   ElevatedButton(
                     onPressed: _syncing ? null : _performSync,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orangeAccent,
-                      foregroundColor: Colors.black,
+                      backgroundColor: const Color(0xFF007DFE),
+                      foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       minimumSize: const Size(60, 32),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                     child: _syncing
-                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
+                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                         : const Text('Sync', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                   ),
                 ],
@@ -199,10 +214,20 @@ class _PredictionHistoryScreenState extends State<PredictionHistoryScreen> {
 
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFF0C8EE9)))
+                ? const Center(child: CircularProgressIndicator(color: Color(0xFF007DFE)))
                 : _records.isEmpty
                     ? const Center(
-                        child: Text('No classification history records yet.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.history, size: 48, color: Color(0xFF1A263D)),
+                            SizedBox(height: 12),
+                            Text(
+                              'No classification records yet.',
+                              style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                            ),
+                          ],
+                        ),
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -210,7 +235,8 @@ class _PredictionHistoryScreenState extends State<PredictionHistoryScreen> {
                         itemBuilder: (context, idx) {
                           final r = _records[idx];
                           final confVal = (r['confidence'] as num?)?.toDouble() ?? 0.0;
-                          final conf = (confVal * 100).toStringAsFixed(1);
+                          final confPct = confVal * 100;
+                          final conf = confPct.toStringAsFixed(1);
                           final className = r['predicted_class_name'] ?? 'Unknown';
                           final classId = r['predicted_class_id'] ?? -1;
                           final category = r['category'] ?? 'General';
@@ -219,16 +245,22 @@ class _PredictionHistoryScreenState extends State<PredictionHistoryScreen> {
                           final isLocalOffline = r['is_local_offline'] == true;
                           final isSynced = r['synced'] == true;
 
+                          final Color confColor = confPct >= 75
+                              ? const Color(0xFF10B981)
+                              : confPct >= 50
+                                  ? const Color(0xFFF59E0B)
+                                  : Colors.redAccent;
+
                           return Container(
                             margin: const EdgeInsets.only(bottom: 8),
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF131B2E),
+                              color: const Color(0xFF0E1626),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: isLocalOffline && !isSynced
                                     ? Colors.orangeAccent.withValues(alpha: 0.4)
-                                    : const Color(0xFF1E293B),
+                                    : const Color(0xFF1A263D),
                               ),
                             ),
                             child: Column(
@@ -246,7 +278,12 @@ class _PredictionHistoryScreenState extends State<PredictionHistoryScreen> {
                                     ),
                                     Text(
                                       '$conf%',
-                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.greenAccent, fontFamily: 'monospace'),
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: confColor,
+                                        fontFamily: 'monospace',
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -289,13 +326,13 @@ class _PredictionHistoryScreenState extends State<PredictionHistoryScreen> {
                                     Expanded(
                                       child: Text(
                                         'Cls #$classId • $category',
-                                        style: const TextStyle(fontSize: 10, color: Colors.white54),
+                                        style: const TextStyle(fontSize: 10, color: Color(0xFF64748B)),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                     Text(
                                       '${latency.toStringAsFixed(0)} ms',
-                                      style: const TextStyle(fontSize: 10, color: Colors.white38, fontFamily: 'monospace'),
+                                      style: const TextStyle(fontSize: 10, color: Color(0xFF94A3B8), fontFamily: 'monospace'),
                                     ),
                                   ],
                                 ),

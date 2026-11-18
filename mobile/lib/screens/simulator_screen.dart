@@ -87,10 +87,14 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF090D16),
+      backgroundColor: const Color(0xFF070B14),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF0A101D),
         title: const Text('Environmental Drift Simulator', style: TextStyle(fontSize: 16, color: Colors.white)),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: const Color(0xFF1A263D)),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -98,29 +102,37 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Sign Selection
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('SIGN TO SIMULATE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white38, letterSpacing: 1.1)),
-                DropdownButton<int>(
-                  value: _selectedClassId,
-                  dropdownColor: const Color(0xFF131B2E),
-                  style: const TextStyle(fontSize: 12, color: Colors.white),
-                  underline: const SizedBox(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _selectedClassId = val);
-                  },
-                  items: const [
-                    DropdownMenuItem(value: 14, child: Text('Class #14: Stop Sign')),
-                    DropdownMenuItem(value: 1, child: Text('Class #1: Speed Limit 30')),
-                    DropdownMenuItem(value: 17, child: Text('Class #17: No Entry')),
-                    DropdownMenuItem(value: 33, child: Text('Class #33: Turn Right Ahead')),
-                    DropdownMenuItem(value: 13, child: Text('Class #13: Yield')),
-                  ],
-                ),
-              ],
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0E1626),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFF1A263D)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('SIGN TO SIMULATE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white38, letterSpacing: 1.1)),
+                  DropdownButton<int>(
+                    value: _selectedClassId,
+                    dropdownColor: const Color(0xFF0E1626),
+                    style: const TextStyle(fontSize: 12, color: Colors.white),
+                    underline: const SizedBox(),
+                    onChanged: (val) {
+                      if (val != null) setState(() => _selectedClassId = val);
+                    },
+                    items: const [
+                      DropdownMenuItem(value: 14, child: Text('Class #14: Stop Sign')),
+                      DropdownMenuItem(value: 1, child: Text('Class #1: Speed Limit 30')),
+                      DropdownMenuItem(value: 17, child: Text('Class #17: No Entry')),
+                      DropdownMenuItem(value: 33, child: Text('Class #33: Turn Right Ahead')),
+                      DropdownMenuItem(value: 13, child: Text('Class #13: Yield')),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
 
             // Presets row
             const Text('ATMOSPHERIC PRESETS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white38, letterSpacing: 1.1)),
@@ -144,9 +156,9 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF131B2E),
+                color: const Color(0xFF0E1626),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF1E293B)),
+                border: Border.all(color: const Color(0xFF1A263D)),
               ),
               child: Column(
                 children: [
@@ -167,7 +179,7 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
                   : const Icon(Icons.tune, size: 18),
               label: Text(_loading ? 'Simulating Physics & Evaluating Drift...' : 'Run Environmental Simulation'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0C8EE9),
+                backgroundColor: const Color(0xFF007DFE),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -202,9 +214,9 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
       label: Text(label, style: TextStyle(fontSize: 11, color: isSelected ? Colors.white : Colors.white70)),
       selected: isSelected,
       onSelected: (_) => _applyPreset(id),
-      selectedColor: const Color(0xFF0C8EE9),
-      backgroundColor: const Color(0xFF131B2E),
-      side: BorderSide(color: isSelected ? const Color(0xFF0C8EE9) : const Color(0xFF1E293B)),
+      selectedColor: const Color(0xFF007DFE),
+      backgroundColor: const Color(0xFF0E1626),
+      side: BorderSide(color: isSelected ? const Color(0xFF007DFE) : const Color(0xFF1A263D)),
     );
   }
 
@@ -223,8 +235,8 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
               min: min,
               max: max,
               onChanged: onChanged,
-              activeColor: const Color(0xFF0C8EE9),
-              inactiveColor: const Color(0xFF090D16),
+              activeColor: const Color(0xFF007DFE),
+              inactiveColor: const Color(0xFF070B14),
             ),
           ),
           SizedBox(
@@ -241,9 +253,9 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF131B2E),
+        color: const Color(0xFF0E1626),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF1E293B)),
+        border: Border.all(color: const Color(0xFF1A263D)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

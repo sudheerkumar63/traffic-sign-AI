@@ -331,15 +331,15 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
     ];
 
     return Container(
-      color: const Color(0xFF0F172A),
+      decoration: const BoxDecoration(
+        color: Color(0xFF0A101D),
+        border: Border(bottom: BorderSide(color: Color(0xFF1A263D))),
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: Row(
-        children: items
-            .expand((c) => [
-                  _buildChip(c),
-                  const SizedBox(width: 8),
-                ])
-            .toList(),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: items.map((c) => _buildChip(c)).toList(),
       ),
     );
   }
@@ -364,7 +364,7 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
 
   Widget _buildCameraPlaceholder() {
     return Container(
-      color: const Color(0xFF131B2E),
+      color: const Color(0xFF070B14),
       child: Center(
         child: _error != null
             ? Column(
@@ -418,51 +418,58 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
     return Container(
       color: const Color(0xFF0F172A),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Row(
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.center,
         children: [
-          const Text('FPS',
-              style: TextStyle(
-                  color: Colors.white38, fontSize: 11, fontFamily: 'monospace')),
-          const SizedBox(width: 8),
-          ...fpsOptions.map((f) {
-            final selected = _fps == f;
-            return Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: GestureDetector(
-                onTap: () {
-                  setState(() => _fps = f);
-                  if (_isCapturing) {
-                    _stopCapturing();
-                    Future.delayed(const Duration(milliseconds: 50),
-                        _startCapturing);
-                  }
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? const Color(0xFF0C8EE9)
-                        : const Color(0xFF1E293B),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: selected
-                          ? const Color(0xFF0C8EE9)
-                          : const Color(0xFF334155),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('FPS',
+                  style: TextStyle(
+                      color: Colors.white38, fontSize: 11, fontFamily: 'monospace')),
+              const SizedBox(width: 8),
+              ...fpsOptions.map((f) {
+                final selected = _fps == f;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() => _fps = f);
+                      if (_isCapturing) {
+                        _stopCapturing();
+                        Future.delayed(const Duration(milliseconds: 50),
+                            _startCapturing);
+                      }
+                    },
+                    child: Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? const Color(0xFF0C8EE9)
+                            : const Color(0xFF1E293B),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: selected
+                              ? const Color(0xFF0C8EE9)
+                              : const Color(0xFF334155),
+                        ),
+                      ),
+                      child: Text(
+                        '${f}x',
+                        style: TextStyle(
+                            color: selected ? Colors.white : Colors.white54,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
-                  child: Text(
-                    '${f}x',
-                    style: TextStyle(
-                        color: selected ? Colors.white : Colors.white54,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-            );
-          }),
-          const Spacer(),
+                );
+              }),
+            ],
+          ),
           ElevatedButton.icon(
             onPressed: _cameraReady
                 ? (_isCapturing ? _stopCapturing : _startCapturing)
@@ -493,41 +500,44 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
       child: Column(
         children: [
           // Header
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-            child: Row(
-              children: [
-                const Text('DETECTIONS',
-                    style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.2,
-                        color: Colors.white38,
-                        fontFamily: 'monospace')),
-                const Spacer(),
-                if (_lastAnnouncedText != null)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF131B2E),
-                      borderRadius: BorderRadius.circular(6),
+          Container(
+            color: const Color(0xFF0A101D),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+              child: Row(
+                children: [
+                  const Text('DETECTIONS',
+                      style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.2,
+                          color: Color(0xFF64748B),
+                          fontFamily: 'monospace')),
+                  const Spacer(),
+                  if (_lastAnnouncedText != null)
+                    Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF131B2E),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.volume_up,
+                              size: 10, color: Colors.cyanAccent),
+                          const SizedBox(width: 4),
+                          Text(
+                            _lastAnnouncedText!,
+                            style: const TextStyle(
+                                fontSize: 10, color: Colors.cyanAccent),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.volume_up,
-                            size: 10, color: Colors.cyanAccent),
-                        const SizedBox(width: 4),
-                        Text(
-                          _lastAnnouncedText!,
-                          style: const TextStyle(
-                              fontSize: 10, color: Colors.cyanAccent),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           const Divider(height: 1, color: Color(0xFF1E293B)),
@@ -613,9 +623,9 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFF131B2E),
+        color: const Color(0xFF0E1626),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
@@ -727,12 +737,16 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
     return Scaffold(
       backgroundColor: const Color(0xFF090D16),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF0A101D),
         elevation: 0,
         title: const Text(
-          'Live Camera Detection',
+          'Live Detection',
           style: TextStyle(
               fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFF1A263D)),
         ),
         actions: [
           // Voice toggle

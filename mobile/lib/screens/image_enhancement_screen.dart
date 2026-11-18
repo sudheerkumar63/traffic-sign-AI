@@ -42,10 +42,14 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF090D16),
+      backgroundColor: const Color(0xFF070B14),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF0A101D),
         title: const Text('AI Image Restoration & 4-View', style: TextStyle(fontSize: 16, color: Colors.white)),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: const Color(0xFF1A263D)),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -56,9 +60,9 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF131B2E),
+                color: const Color(0xFF0E1626),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF1E293B)),
+                border: Border.all(color: const Color(0xFF1A263D)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +74,7 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
                   const SizedBox(height: 6),
                   const Text(
                     'Restores blurry, rainy, dark, noisy, or foggy signs via PyTorch Residual U-Net and CLAHE, then evaluates GTSRB predictions on both images.',
-                    style: TextStyle(fontSize: 12, color: Colors.white70, height: 1.4),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8), height: 1.4),
                   ),
                   const SizedBox(height: 14),
                   Row(
@@ -81,7 +85,7 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
                           icon: const Icon(Icons.camera_alt, size: 16),
                           label: const Text('Capture Camera', style: TextStyle(fontSize: 12)),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0C8EE9),
+                            backgroundColor: const Color(0xFF007DFE),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -96,7 +100,7 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
                           label: const Text('Pick Gallery', style: TextStyle(fontSize: 12)),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white,
-                            side: const BorderSide(color: Color(0xFF1E293B)),
+                            side: const BorderSide(color: Color(0xFF1A263D)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           ),
@@ -115,7 +119,7 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
                   padding: EdgeInsets.all(24.0),
                   child: Column(
                     children: [
-                      CircularProgressIndicator(color: Color(0xFF0C8EE9)),
+                      CircularProgressIndicator(color: Color(0xFF007DFE)),
                       SizedBox(height: 12),
                       Text('Running AI restoration & dual GTSRB classification...', style: TextStyle(color: Colors.white70, fontSize: 12)),
                     ],
@@ -140,9 +144,9 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF131B2E),
+                  color: const Color(0xFF0E1626),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF1E293B)),
+                  border: Border.all(color: const Color(0xFF1A263D)),
                 ),
                 child: const Column(
                   children: [
@@ -251,14 +255,14 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
                   ? Colors.green.withValues(alpha: 0.15)
                   : comp['status'] == 'reduced'
                   ? Colors.amber.withValues(alpha: 0.15)
-                  : const Color(0xFF131B2E),
+                  : const Color(0xFF0E1626),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: comp['status'] == 'improved'
                     ? Colors.greenAccent.withValues(alpha: 0.4)
                     : comp['status'] == 'reduced'
                     ? Colors.amberAccent.withValues(alpha: 0.4)
-                    : const Color(0xFF1E293B),
+                    : const Color(0xFF1A263D),
               ),
             ),
             child: Row(
@@ -309,7 +313,7 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF090D16),
+                    color: const Color(0xFF070B14),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -333,9 +337,9 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
               child: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF131B2E),
+                  color: const Color(0xFF070B14),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF1E293B)),
+                  border: Border.all(color: const Color(0xFF1A263D)),
                 ),
                 child: Column(
                   children: [
@@ -344,7 +348,7 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
                     Container(
                       height: 120,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF090D16),
+                        color: const Color(0xFF070B14),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Image.memory(base64Decode(origB64), fit: BoxFit.contain),
@@ -360,9 +364,9 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
               child: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF131B2E),
+                  color: const Color(0xFF070B14),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF0C8EE9).withValues(alpha: 0.4)),
+                  border: Border.all(color: Color(0xFF007DFE).withValues(alpha: 0.5)),
                 ),
                 child: Column(
                   children: [
@@ -371,7 +375,7 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
                     Container(
                       height: 120,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF090D16),
+                        color: const Color(0xFF070B14),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: enhB64 != null ? Image.memory(base64Decode(enhB64), fit: BoxFit.contain) : const SizedBox(),
@@ -390,9 +394,9 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF131B2E),
+            color: const Color(0xFF0E1626),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFF1E293B)),
+            border: Border.all(color: const Color(0xFF1A263D)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -442,14 +446,14 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF131B2E),
+              color: const Color(0xFF0E1626),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFF1E293B)),
+              border: Border.all(color: const Color(0xFF1A263D)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('4. DUAL GTSRB RECOGNITION COMPARISON', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white38, letterSpacing: 0.8)),
+                const Text('4. DUAL GTSRB RECOGNITION COMPARISON', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B), letterSpacing: 0.8)),
                 const SizedBox(height: 10),
 
                 // Original Prediction
@@ -480,7 +484,7 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
                 ),
 
                 if (enhPred != null) ...[
-                  const Divider(color: Color(0xFF1E293B), height: 16),
+                  const Divider(color: Color(0xFF1A263D), height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -526,7 +530,7 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
                           flex: 2,
                           child: LinearProgressIndicator(
                             value: pct / 100,
-                            backgroundColor: const Color(0xFF090D16),
+                            backgroundColor: const Color(0xFF070B14),
                             valueColor: const AlwaysStoppedAnimation<Color>(Colors.white38),
                             minHeight: 3,
                           ),
@@ -547,7 +551,7 @@ class _ImageEnhancementScreenState extends State<ImageEnhancementScreen> {
   Widget _qualityItem(String label, String value, [String? enhancedValue]) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(fontSize: 10, color: Colors.white38)),
+        Text(label, style: const TextStyle(fontSize: 10, color: Color(0xFF64748B))),
         const SizedBox(height: 2),
         Row(
           mainAxisSize: MainAxisSize.min,
