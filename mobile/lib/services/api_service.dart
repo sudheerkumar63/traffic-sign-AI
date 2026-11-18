@@ -17,13 +17,28 @@ class ApiService {
 
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
-    _baseUrl = prefs.getString('api_base_url') ?? _defaultUrl;
+    final savedUrl = prefs.getString('api_base_url');
+    // Guard against physical device trying to connect to localhost or 127.0.0.1
+    if (savedUrl != null &&
+        savedUrl.trim().isNotEmpty &&
+        !savedUrl.contains('127.0.0.1') &&
+        !savedUrl.contains('localhost')) {
+      _baseUrl = savedUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    } else {
+      _baseUrl = _defaultUrl;
+    }
     _token = prefs.getString('auth_token');
     _forceOffline = prefs.getBool('force_offline_mode') ?? false;
   }
 
   Future<void> setBaseUrl(String url) async {
-    _baseUrl = url.trim().replaceAll(RegExp(r'/+$'), '');
+    final trimmed = url.trim().replaceAll(RegExp(r'/+$'), '');
+    // If user enters localhost or 127.0.0.1, revert to default public HTTPS URL
+    if (trimmed.contains('127.0.0.1') || trimmed.contains('localhost')) {
+      _baseUrl = _defaultUrl;
+    } else {
+      _baseUrl = trimmed.isNotEmpty ? trimmed : _defaultUrl;
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('api_base_url', _baseUrl);
   }
@@ -123,7 +138,10 @@ class ApiService {
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     }
-    throw Exception('Inference request failed: ${response.body}');
+    if (response.statusCode == 502) {
+      throw Exception('HTTP 502: Cloud gateway unreachable. Please enable On-Device Offline mode or verify backend connection.');
+    }
+    throw Exception('Inference request failed (HTTP ${response.statusCode})');
   }
 
   Future<Map<String, dynamic>> predictJson(String base64Image, {bool enhance = false, String source = 'mobile'}) async {
@@ -139,7 +157,10 @@ class ApiService {
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     }
-    throw Exception('Prediction error: ${response.body}');
+    if (response.statusCode == 502) {
+      throw Exception('HTTP 502: Cloud gateway unreachable. Please enable On-Device Offline mode or verify backend connection.');
+    }
+    throw Exception('Prediction error: HTTP ${response.statusCode}');
   }
 
   // --- Real-time Camera Frame ---
@@ -282,7 +303,10 @@ class ApiService {
     if (response.statusCode == 200) {
       return jsonDecode(response.body) as Map<String, dynamic>;
     }
-    throw Exception('Live detect failed: ${response.statusCode} ${response.body}');
+    if (response.statusCode == 502) {
+      throw Exception('HTTP 502: Cloud backend gateway temporarily unreachable.');
+    }
+    throw Exception('Live detect failed: HTTP ${response.statusCode}');
   }
 
   // --- Hybrid Offline / Online Connectivity & Sync ---
