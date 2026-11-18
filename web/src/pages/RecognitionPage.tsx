@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  Upload, Sparkles, AlertCircle, RefreshCw, Layers, CheckCircle2, FileImage
+  Upload, Sparkles, AlertCircle, RefreshCw, Layers, CheckCircle2, FileImage,
+  AlertOctagon, AlertTriangle
 } from 'lucide-react';
 import { api } from '../api/client';
 import { FourViewComparison } from '../components/FourViewComparison';
@@ -196,30 +197,101 @@ export const RecognitionPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 4-View Comparison Display (Requirement 3) */}
+      {/* Recognition Output & Validation Results */}
       {predictionData && (
         <div className="space-y-4 pt-2">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-            <h2 className="text-base font-bold text-white tracking-tight flex items-center space-x-2">
-              <span>Four-View Inspection & Recognition Output</span>
-              <span className="text-xs font-mono font-normal text-slate-400">
-                (Inference: {predictionData.latency_ms} ms)
-              </span>
-            </h2>
-          </div>
+          {/* 1. NOT A TRAFFIC SIGN Rejection Card (Requirement 2 & 6) */}
+          {(predictionData.is_traffic_sign === false || predictionData.status === 'NOT_A_TRAFFIC_SIGN') && (
+            <div className="p-6 rounded-xl bg-rose-950/40 border-2 border-rose-600/80 shadow-2xl space-y-3 animate-fade-in">
+              <div className="flex items-center space-x-3">
+                <div className="w-12 h-12 rounded-xl bg-rose-600/20 border border-rose-500/50 flex items-center justify-center shrink-0">
+                  <AlertOctagon className="w-7 h-7 text-rose-400" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-black text-rose-300 tracking-tight">
+                    It's not a traffic sign.
+                  </h2>
+                  <p className="text-xs text-rose-200/90 mt-0.5">
+                    No traffic sign from supported classes was detected. Predictions and confidence scores are strictly withheld for non-sign objects (people, animals, vehicles, buildings, scenery, food).
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
-          <FourViewComparison
-            originalImageBase64={predictionData.original_image_base64}
-            enhancedImageBase64={predictionData.enhanced_image_base64}
-            enhancedApplied={predictionData.enhanced_applied}
-            pipelineSteps={predictionData.enhancement_pipeline_steps}
-            imageQuality={predictionData.image_quality}
-            enhancedQuality={predictionData.enhanced_image_quality}
-            originalPrediction={predictionData.original_prediction}
-            enhancedPrediction={predictionData.enhanced_prediction}
-            predictionComparison={predictionData.prediction_comparison}
-            readabilityWarning={predictionData.readability_warning}
-          />
+          {/* 2. Uncertain / Blurry Sign Notice (Requirement 7) */}
+          {predictionData.status === 'UNCERTAIN_SIGN' && (
+            <div className="p-4 rounded-xl bg-amber-950/50 border border-amber-600/80 text-amber-200 flex items-start space-x-3 shadow-lg">
+              <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <div className="text-xs font-bold text-amber-300 font-mono">
+                  {predictionData.readability_warning || 'Traffic sign detected, but image is blurry, unclear or partially visible.'}
+                </div>
+                <p className="text-[11px] text-amber-200/80">
+                  Model features align with a traffic sign, but severe degradation reduces certainty.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* 3. Multi-Sign Scene Recognition Breakdown (Requirement 8) */}
+          {predictionData.all_sign_detections && predictionData.all_sign_detections.length > 1 && (
+            <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-3 shadow-lg">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div className="flex items-center space-x-2 text-sm font-bold text-slate-100">
+                  <Layers className="w-4 h-4 text-brand-400" />
+                  <span>Multiple Traffic Signs Detected ({predictionData.all_sign_detections.length})</span>
+                </div>
+                <span className="text-[10px] font-mono text-slate-400">Each sign recognized separately</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {predictionData.all_sign_detections.map((d: any, idx: number) => (
+                  <div key={idx} className="p-3 bg-slate-950/70 rounded-lg border border-slate-800 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono font-bold text-brand-400 uppercase">Sign #{idx + 1}</span>
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-800 text-emerald-300">
+                        {d.confidence_percentage}% Conf
+                      </span>
+                    </div>
+                    <div className="text-xs font-bold text-slate-200">{d.predicted_class_name}</div>
+                    <div className="text-[10px] text-slate-400 font-mono">Category: {d.category}</div>
+                    {d.bounding_box && (
+                      <div className="text-[9px] text-slate-500 font-mono">
+                        Box: [{d.bounding_box.x}, {d.bounding_box.y}, {d.bounding_box.w}x{d.bounding_box.h}]
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 4. Four-View Inspection Comparison (Only when a valid/uncertain sign is confirmed) */}
+          {predictionData.original_prediction && (
+            <>
+              <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                <h2 className="text-base font-bold text-white tracking-tight flex items-center space-x-2">
+                  <span>Four-View Inspection &amp; Recognition Output</span>
+                  <span className="text-xs font-mono font-normal text-slate-400">
+                    (Inference: {predictionData.latency_ms} ms)
+                  </span>
+                </h2>
+              </div>
+
+              <FourViewComparison
+                originalImageBase64={predictionData.original_image_base64}
+                enhancedImageBase64={predictionData.enhanced_image_base64}
+                enhancedApplied={predictionData.enhanced_applied}
+                pipelineSteps={predictionData.enhancement_pipeline_steps}
+                imageQuality={predictionData.image_quality}
+                enhancedQuality={predictionData.enhanced_image_quality}
+                originalPrediction={predictionData.original_prediction}
+                enhancedPrediction={predictionData.enhanced_prediction}
+                predictionComparison={predictionData.prediction_comparison}
+                readabilityWarning={predictionData.readability_warning}
+              />
+            </>
+          )}
         </div>
       )}
     </div>

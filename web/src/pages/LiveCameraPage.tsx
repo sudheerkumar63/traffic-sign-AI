@@ -66,8 +66,11 @@ interface LivePrediction {
 
 /** Normalize any backend response to a Detection[] array */
 function normalizeDetections(pred: LivePrediction): Detection[] {
+  if (pred.status === 'NOT_A_TRAFFIC_SIGN' || (pred as any).is_traffic_sign === false) {
+    return [];
+  }
   if (pred.detections && pred.detections.length > 0) {
-    return pred.detections;
+    return pred.detections.filter(d => d.sign_detected !== false && d.class_id !== undefined && d.class_id !== null);
   }
   // Backward-compat: wrap single prediction
   if (pred.prediction && pred.sign_detected !== false) {
@@ -733,18 +736,32 @@ export const LiveCameraPage: React.FC = () => {
               </div>
             )}
 
-            {/* No sign detected */}
+            {/* No sign detected / Non-traffic sign rejection */}
             {latestPrediction && !hasSign && (
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                <div className="flex items-center space-x-2 text-amber-400 text-xs font-bold font-mono">
-                  <AlertTriangle className="w-4 h-4" />
-                  <span>NO TRAFFIC SIGN IN VIEW</span>
+              <div className={`p-4 rounded-xl border space-y-3 ${
+                latestPrediction.status === 'NOT_A_TRAFFIC_SIGN' || latestPrediction.readability_warning === "It's not a traffic sign."
+                  ? 'bg-rose-950/40 border-rose-700/80 text-rose-200'
+                  : 'bg-slate-950 border-slate-800'
+              }`}>
+                <div className={`flex items-center space-x-2 text-xs font-bold font-mono ${
+                  latestPrediction.status === 'NOT_A_TRAFFIC_SIGN' || latestPrediction.readability_warning === "It's not a traffic sign."
+                    ? 'text-rose-400'
+                    : 'text-amber-400'
+                }`}>
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>
+                    {latestPrediction.status === 'NOT_A_TRAFFIC_SIGN' || latestPrediction.readability_warning === "It's not a traffic sign."
+                      ? "It's not a traffic sign."
+                      : "NO TRAFFIC SIGN IN VIEW"}
+                  </span>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  {latestPrediction.readability_warning || 'No traffic sign detected. Align sign within center reticle.'}
+                  {latestPrediction.status === 'NOT_A_TRAFFIC_SIGN' || latestPrediction.readability_warning === "It's not a traffic sign."
+                    ? "The object in camera view is not a valid traffic sign. Recognition and confidence scores are withheld."
+                    : (latestPrediction.readability_warning || 'No traffic sign detected. Align sign within center reticle.')}
                 </p>
                 <div className="text-[11px] text-slate-500 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
-                  The model will not guess or classify background clutter. Bring sign closer to camera.
+                  Strict traffic-sign verification active. Non-sign objects (people, vehicles, scenery, furniture) are rejected.
                 </div>
               </div>
             )}

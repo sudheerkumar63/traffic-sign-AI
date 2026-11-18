@@ -57,6 +57,7 @@ from ml.adaptation import DegradationMonitor, run_fine_tuning_adaptation
 from ml.evaluator import run_safety_verification_suite
 from ml.dataset import generate_benchmark_dataset
 from ml.detector import detect_traffic_sign_roi, detect_all_traffic_sign_rois, compute_frame_difference
+from ml.traffic_sign_validator import detect_and_validate_all_signs, validate_and_classify_patch
 from backend.weather_service import get_weather_condition
 
 # Global State Container
@@ -76,6 +77,7 @@ class SystemState:
         self.last_camera_prediction: Optional[Dict[str, Any]] = None
         self.last_known_weather: str = "Clear"
         self.last_ws_db_record_time: float = 0.0
+        self.reference_features: Optional[np.ndarray] = None  # For traffic-sign validator
 
 state = SystemState()
 
@@ -95,6 +97,8 @@ def load_active_model():
         ref_path = os.path.join("model_weights", "reference_features.npy")
         if os.path.exists(ref_path):
             state.drift_detector.load_reference(ref_path)
+            # Also store in state for traffic-sign validator
+            state.reference_features = np.load(ref_path)
             print(f"[Backend] Loaded reference features for DriftDetector from {ref_path}")
             
     except Exception as e:
@@ -465,6 +469,40 @@ def process_prediction_pipeline(
             status_code=503,
             detail="GTSRB classification model is not loaded. Train or load model checkpoint first."
         )
+
+    # --- Traffic-Sign-Only Validation Gate (Requirement 2, 6, 7, 8) ---
+    val_result = detect_and_validate_all_signs(
+        bgr_img, state.model, state.reference_features, state.device
+    )
+    if not val_result["is_traffic_sign"]:
+        # Non-traffic-sign object: person, animal, car, building, food, scenery, etc.
+        return {
+            "status": "NOT_A_TRAFFIC_SIGN",
+            "is_traffic_sign": False,
+            "sign_detected": False,
+            "signs_detected_count": 0,
+            "message": "It's not a traffic sign.",
+            "readability_warning": "It's not a traffic sign.",
+            "original_prediction": None,
+            "enhanced_prediction": None,
+            "image_quality": assess_image_quality(bgr_img),
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "source": source
+        }
+
+    # Pass the primary detected sign's bounding box crop for CNN pipeline
+    # (use full image if validate used full_image_eval fallback)
+    primary_detection = val_result["detections"][0] if val_result.get("detections") else None
+    if primary_detection and primary_detection.get("detection_method") != "full_image_eval":
+        bgr_img = primary_detection["cropped_bgr"]
+
+    # For multi-sign: collect all validated detections (including secondaries)
+    all_validated_detections = val_result.get("detections", [])
+
+    # Set readability_warning prefix from validator status
+    _validator_warning = val_result.get("readability_warning")  # may be None for VALID_SIGN
+    _is_uncertain_sign = val_result["status"] == "UNCERTAIN_SIGN"
+    # -------------------------------------------------------------------
         
     # 1. Quality Assessment
     quality_report = assess_image_quality(bgr_img)
@@ -586,7 +624,9 @@ def process_prediction_pipeline(
     state.last_successful_request = datetime.datetime.now(datetime.timezone.utc).isoformat()
     
     # Determine explicit warning status
-    if quality_report.get("insufficient_for_recognition"):
+    if _is_uncertain_sign and _validator_warning:
+        readability_warning = _validator_warning
+    elif quality_report.get("insufficient_for_recognition"):
         readability_warning = "Image quality insufficient for reliable recognition."
     elif quality_report["readability_score"] < 50:
         readability_warning = "Image quality is degraded. Model confidence may be compromised."
@@ -595,6 +635,8 @@ def process_prediction_pipeline(
         
     return {
         "status": "SUCCESS",
+        "is_traffic_sign": True,
+        "signs_detected_count": len(all_validated_detections),
         "timestamp": state.last_successful_request,
         "latency_ms": latency_ms,
         "source": source,
@@ -633,7 +675,22 @@ def process_prediction_pipeline(
             "inference_time_ms": enh_inference_ms
         } if enhanced_pred else None,
         "prediction_comparison": prediction_comp,
-        "readability_warning": readability_warning
+        "readability_warning": readability_warning,
+        # 5. All validated sign detections (multi-sign support)
+        "all_sign_detections": [
+            {
+                "predicted_class_id": d["predicted_class_id"],
+                "predicted_class_name": d["predicted_class_name"],
+                "category": d.get("category"),
+                "confidence": d["confidence"],
+                "confidence_percentage": d["confidence_percentage"],
+                "bounding_box": d.get("bounding_box"),
+                "status": d.get("status"),
+                "readability_warning": d.get("readability_warning"),
+                "detection_method": d.get("detection_method"),
+            }
+            for d in all_validated_detections
+        ]
     }
 
 @app.post("/api/predict")
@@ -1072,7 +1129,7 @@ def live_detect_camera_frame(req: PredictJsonRequest, db: Session = Depends(get_
         state.last_camera_prediction = result
         return result
 
-    # 3. Run model inference on each detected crop
+    # 3. Run model inference on each detected crop (with strict validation)
     output_detections = []
     best_pred = None
     best_det_meta = None
@@ -1080,13 +1137,24 @@ def live_detect_camera_frame(req: PredictJsonRequest, db: Session = Depends(get_
 
     for det in raw_detections:
         cropped_bgr = det["cropped_bgr"]
-        pil_crop = Image.fromarray(cv2.cvtColor(cropped_bgr, cv2.COLOR_BGR2RGB))
-        pred = run_model_inference(state.model, pil_crop, device=state.device)
+
+        # --- Strict validation gate per crop ---
+        val = validate_and_classify_patch(
+            cropped_bgr, state.model, state.reference_features, state.device
+        )
+        if not val["is_valid"]:
+            # This ROI is not a traffic sign — skip it entirely
+            continue
+
+        pred = run_model_inference(state.model, Image.fromarray(cv2.cvtColor(cropped_bgr, cv2.COLOR_BGR2RGB)), device=state.device)
 
         # Readability warning
-        readability_warning = det.get("warning")
-        if not readability_warning and pred["confidence"] < 0.60:
+        if val["status"] == "UNCERTAIN_SIGN":
+            readability_warning = val.get("message", "Traffic sign detected, but image is blurry, unclear or partially visible.")
+        elif pred["confidence"] < 0.60:
             readability_warning = "Low model confidence (< 60%). Sign may be ambiguous or partially occluded."
+        else:
+            readability_warning = det.get("warning")
 
         entry = {
             "sign_detected": True,
@@ -1118,6 +1186,29 @@ def live_detect_camera_frame(req: PredictJsonRequest, db: Session = Depends(get_
     output_detections.sort(key=lambda d: d["confidence"], reverse=True)
 
     signs_count = len(output_detections)
+
+    # If validator rejected ALL candidate ROIs → NOT A TRAFFIC SIGN
+    if signs_count == 0:
+        result = {
+            "status": "NOT_A_TRAFFIC_SIGN",
+            "is_traffic_sign": False,
+            "signs_count": 0,
+            "frame_skipped": False,
+            "detections": [],
+            "frame_quality": multi_res.get("frame_quality"),
+            "latency_ms": latency_ms,
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "sign_detected": False,
+            "bounding_box": None,
+            "class_id": None,
+            "class_name": None,
+            "confidence": None,
+            "prediction": None,
+            "readability_warning": "It's not a traffic sign."
+        }
+        state.last_camera_prediction = result
+        return result
+
     status_str = "MULTI_SIGN_DETECTED" if signs_count > 1 else "SINGLE_SIGN_DETECTED"
 
     # 4. Update environmental metrics using the best detection's crop
@@ -1929,7 +2020,7 @@ async def websocket_live_endpoint(websocket: WebSocket):
                         await websocket.send_json(resp)
                         continue
 
-                    # 3. Run model inference on each detected crop
+                    # 3. Run model inference on each detected crop (with strict validation)
                     output_detections = []
                     best_pred = None
                     best_det_meta = None
@@ -1937,12 +2028,22 @@ async def websocket_live_endpoint(websocket: WebSocket):
 
                     for det in raw_detections:
                         ws_cropped_bgr = det["cropped_bgr"]
-                        ws_pil_crop = Image.fromarray(cv2.cvtColor(ws_cropped_bgr, cv2.COLOR_BGR2RGB))
-                        ws_pred = run_model_inference(state.model, ws_pil_crop, device=state.device)
 
-                        rw = det.get("warning")
-                        if not rw and ws_pred["confidence"] < 0.60:
+                        # --- Strict per-crop validation ---
+                        ws_val = validate_and_classify_patch(
+                            ws_cropped_bgr, state.model, state.reference_features, state.device
+                        )
+                        if not ws_val["is_valid"]:
+                            continue  # Not a traffic sign — skip
+
+                        ws_pred = run_model_inference(state.model, Image.fromarray(cv2.cvtColor(ws_cropped_bgr, cv2.COLOR_BGR2RGB)), device=state.device)
+
+                        if ws_val["status"] == "UNCERTAIN_SIGN":
+                            rw = ws_val.get("message", "Traffic sign detected, but image is blurry, unclear or partially visible.")
+                        elif ws_pred["confidence"] < 0.60:
                             rw = "Low model confidence (< 60%). Sign may be ambiguous or partially occluded."
+                        else:
+                            rw = det.get("warning")
 
                         entry = {
                             "sign_detected": True,
@@ -1971,6 +2072,31 @@ async def websocket_live_endpoint(websocket: WebSocket):
                     lat = round((time.time() - start_t) * 1000, 2)
                     output_detections.sort(key=lambda d: d["confidence"], reverse=True)
                     signs_count = len(output_detections)
+
+                    # If validator rejected ALL candidate ROIs → NOT A TRAFFIC SIGN
+                    if signs_count == 0:
+                        resp = {
+                            "type": "prediction",
+                            "status": "NOT_A_TRAFFIC_SIGN",
+                            "is_traffic_sign": False,
+                            "signs_count": 0,
+                            "sign_detected": False,
+                            "detection_method": "none",
+                            "bounding_box": None,
+                            "cropped_sign_base64": None,
+                            "detections": [],
+                            "latency_ms": lat,
+                            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                            "frame_quality": multi_res.get("frame_quality"),
+                            "image_quality": {"readability_score": 0, "insufficient_for_recognition": False, "metrics": {}},
+                            "readability_warning": "It's not a traffic sign.",
+                            "prediction": None,
+                            "frame_skipped": False
+                        }
+                        state.last_camera_prediction = resp
+                        await websocket.send_json(resp)
+                        continue
+
                     status_str = "MULTI_SIGN_DETECTED" if signs_count > 1 else "SINGLE_SIGN_DETECTED"
 
                     # Assess quality of best crop for image_quality field

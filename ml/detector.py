@@ -55,23 +55,22 @@ def detect_traffic_sign_roi(
     H, W, _ = bgr_image.shape
     hsv = cv2.cvtColor(bgr_image, cv2.COLOR_BGR2HSV)
     
-    # Color masks
-    # Red has two wraps in HSV
-    lower_red1 = np.array([0, 60, 50])
-    upper_red1 = np.array([12, 255, 255])
-    lower_red2 = np.array([168, 60, 50])
+    # Color masks - tuned for GTSRB pigments including weathered/faded outdoor signs
+    lower_red1 = np.array([0, 35, 40])
+    upper_red1 = np.array([14, 255, 255])
+    lower_red2 = np.array([165, 35, 40])
     upper_red2 = np.array([180, 255, 255])
     mask_red1 = cv2.inRange(hsv, lower_red1, upper_red1)
     mask_red2 = cv2.inRange(hsv, lower_red2, upper_red2)
     mask_red = cv2.bitwise_or(mask_red1, mask_red2)
     
     # Blue mask
-    lower_blue = np.array([95, 60, 45])
+    lower_blue = np.array([95, 35, 40])
     upper_blue = np.array([135, 255, 255])
     mask_blue = cv2.inRange(hsv, lower_blue, upper_blue)
     
     # Yellow mask
-    lower_yellow = np.array([15, 65, 65])
+    lower_yellow = np.array([14, 40, 50])
     upper_yellow = np.array([36, 255, 255])
     mask_yellow = cv2.inRange(hsv, lower_yellow, upper_yellow)
     
@@ -85,8 +84,8 @@ def detect_traffic_sign_roi(
     contours, _ = cv2.findContours(cleaned_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     
     candidate_boxes = []
-    min_area = max(400, int((H * W) * 0.003))  # At least 0.3% of camera frame
-    max_area = int((H * W) * 0.85)             # At most 85% of camera frame
+    min_area = max(150, int((H * W) * 0.001))  # Support distant/smaller signs
+    max_area = int((H * W) * 0.90)
     
     center_x, center_y = W / 2.0, H / 2.0
     
@@ -274,19 +273,19 @@ def detect_all_traffic_sign_rois(
     }
 
     # --- Colour masks (identical to detect_traffic_sign_roi) ---
-    lower_red1 = np.array([0, 60, 50])
-    upper_red1 = np.array([12, 255, 255])
-    lower_red2 = np.array([168, 60, 50])
+    lower_red1 = np.array([0, 35, 40])
+    upper_red1 = np.array([14, 255, 255])
+    lower_red2 = np.array([165, 35, 40])
     upper_red2 = np.array([180, 255, 255])
     mask_red1 = cv2.inRange(hsv, lower_red1, upper_red1)
     mask_red2 = cv2.inRange(hsv, lower_red2, upper_red2)
     mask_red = cv2.bitwise_or(mask_red1, mask_red2)
 
-    lower_blue = np.array([95, 60, 45])
+    lower_blue = np.array([95, 35, 40])
     upper_blue = np.array([135, 255, 255])
     mask_blue = cv2.inRange(hsv, lower_blue, upper_blue)
 
-    lower_yellow = np.array([15, 65, 65])
+    lower_yellow = np.array([14, 40, 50])
     upper_yellow = np.array([36, 255, 255])
     mask_yellow = cv2.inRange(hsv, lower_yellow, upper_yellow)
 
@@ -298,8 +297,8 @@ def detect_all_traffic_sign_rois(
 
     contours, _ = cv2.findContours(cleaned_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
-    min_area = max(400, int((H * W) * 0.003))
-    max_area = int((H * W) * 0.85)
+    min_area = max(150, int((H * W) * 0.001))
+    max_area = int((H * W) * 0.90)
     center_x, center_y = W / 2.0, H / 2.0
 
     candidate_boxes: List[tuple] = []

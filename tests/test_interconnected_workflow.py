@@ -196,6 +196,12 @@ def test_drift_and_degradation_alert_flow():
     """
     db = get_test_db()
     try:
+        # Reset degradation monitor histories to isolate test from prior tests
+        state.degradation_monitor.confidence_history.clear()
+        state.degradation_monitor.entropy_history.clear()
+        state.degradation_monitor.margin_history.clear()
+        state.degradation_monitor.alerts.clear()
+
         # Trigger degradation monitor with low confidences and high entropies
         for _ in range(12):
             state.degradation_monitor.record_prediction(confidence=0.40, entropy=2.30, margin=0.08)
