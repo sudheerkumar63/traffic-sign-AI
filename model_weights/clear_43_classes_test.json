@@ -1,0 +1,1512 @@
+{
+  "total_classes_tested": 43,
+  "correct_classes": 42,
+  "accuracy_percentage": 97.67,
+  "results": [
+    {
+      "true_class_id": 0,
+      "true_class_name": "Speed limit (20km/h)",
+      "predicted_class_id": 0,
+      "predicted_class_name": "Speed limit (20km/h)",
+      "is_correct": true,
+      "confidence": 0.7671,
+      "confidence_percentage": 76.71,
+      "entropy": 0.9601,
+      "margin": 0.5584,
+      "latency_ms": 6.98,
+      "top5": [
+        {
+          "class_id": 0,
+          "class_name": "Speed limit (20km/h)",
+          "category": "Speed Limit",
+          "probability": 0.7671,
+          "percentage": 76.71
+        },
+        {
+          "class_id": 1,
+          "class_name": "Speed limit (30km/h)",
+          "category": "Speed Limit",
+          "probability": 0.2087,
+          "percentage": 20.87
+        },
+        {
+          "class_id": 14,
+          "class_name": "Stop",
+          "category": "Stop/Mandatory",
+          "probability": 0.0104,
+          "percentage": 1.04
+        }
+      ]
+    },
+    {
+      "true_class_id": 1,
+      "true_class_name": "Speed limit (30km/h)",
+      "predicted_class_id": 1,
+      "predicted_class_name": "Speed limit (30km/h)",
+      "is_correct": true,
+      "confidence": 0.9953,
+      "confidence_percentage": 99.53,
+      "entropy": 0.0503,
+      "margin": 0.9918,
+      "latency_ms": 5.01,
+      "top5": [
+        {
+          "class_id": 1,
+          "class_name": "Speed limit (30km/h)",
+          "category": "Speed Limit",
+          "probability": 0.9953,
+          "percentage": 99.53
+        },
+        {
+          "class_id": 0,
+          "class_name": "Speed limit (20km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0035,
+          "percentage": 0.35
+        },
+        {
+          "class_id": 4,
+          "class_name": "Speed limit (70km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0004,
+          "percentage": 0.04
+        }
+      ]
+    },
+    {
+      "true_class_id": 2,
+      "true_class_name": "Speed limit (50km/h)",
+      "predicted_class_id": 2,
+      "predicted_class_name": "Speed limit (50km/h)",
+      "is_correct": true,
+      "confidence": 0.9916,
+      "confidence_percentage": 99.16,
+      "entropy": 0.0872,
+      "margin": 0.9867,
+      "latency_ms": 4.88,
+      "top5": [
+        {
+          "class_id": 2,
+          "class_name": "Speed limit (50km/h)",
+          "category": "Speed Limit",
+          "probability": 0.9916,
+          "percentage": 99.16
+        },
+        {
+          "class_id": 1,
+          "class_name": "Speed limit (30km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0049,
+          "percentage": 0.49
+        },
+        {
+          "class_id": 5,
+          "class_name": "Speed limit (80km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0021,
+          "percentage": 0.21
+        }
+      ]
+    },
+    {
+      "true_class_id": 3,
+      "true_class_name": "Speed limit (60km/h)",
+      "predicted_class_id": 3,
+      "predicted_class_name": "Speed limit (60km/h)",
+      "is_correct": true,
+      "confidence": 0.97,
+      "confidence_percentage": 97.0,
+      "entropy": 0.2162,
+      "margin": 0.9428,
+      "latency_ms": 4.84,
+      "top5": [
+        {
+          "class_id": 3,
+          "class_name": "Speed limit (60km/h)",
+          "category": "Speed Limit",
+          "probability": 0.97,
+          "percentage": 97.0
+        },
+        {
+          "class_id": 5,
+          "class_name": "Speed limit (80km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0272,
+          "percentage": 2.72
+        },
+        {
+          "class_id": 2,
+          "class_name": "Speed limit (50km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0011,
+          "percentage": 0.11
+        }
+      ]
+    },
+    {
+      "true_class_id": 4,
+      "true_class_name": "Speed limit (70km/h)",
+      "predicted_class_id": 4,
+      "predicted_class_name": "Speed limit (70km/h)",
+      "is_correct": true,
+      "confidence": 0.9983,
+      "confidence_percentage": 99.83,
+      "entropy": 0.0236,
+      "margin": 0.9976,
+      "latency_ms": 3.73,
+      "top5": [
+        {
+          "class_id": 4,
+          "class_name": "Speed limit (70km/h)",
+          "category": "Speed Limit",
+          "probability": 0.9983,
+          "percentage": 99.83
+        },
+        {
+          "class_id": 2,
+          "class_name": "Speed limit (50km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0006,
+          "percentage": 0.06
+        },
+        {
+          "class_id": 8,
+          "class_name": "Speed limit (120km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0004,
+          "percentage": 0.04
+        }
+      ]
+    },
+    {
+      "true_class_id": 5,
+      "true_class_name": "Speed limit (80km/h)",
+      "predicted_class_id": 5,
+      "predicted_class_name": "Speed limit (80km/h)",
+      "is_correct": true,
+      "confidence": 0.9856,
+      "confidence_percentage": 98.56,
+      "entropy": 0.128,
+      "margin": 0.9744,
+      "latency_ms": 3.76,
+      "top5": [
+        {
+          "class_id": 5,
+          "class_name": "Speed limit (80km/h)",
+          "category": "Speed Limit",
+          "probability": 0.9856,
+          "percentage": 98.56
+        },
+        {
+          "class_id": 7,
+          "class_name": "Speed limit (100km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0112,
+          "percentage": 1.12
+        },
+        {
+          "class_id": 3,
+          "class_name": "Speed limit (60km/h)",
+          "category": "Speed Limit",
+          "probability": 0.001,
+          "percentage": 0.1
+        }
+      ]
+    },
+    {
+      "true_class_id": 6,
+      "true_class_name": "End of speed limit (80km/h)",
+      "predicted_class_id": 6,
+      "predicted_class_name": "End of speed limit (80km/h)",
+      "is_correct": true,
+      "confidence": 0.999,
+      "confidence_percentage": 99.9,
+      "entropy": 0.0138,
+      "margin": 0.9983,
+      "latency_ms": 2.68,
+      "top5": [
+        {
+          "class_id": 6,
+          "class_name": "End of speed limit (80km/h)",
+          "category": "Derestriction",
+          "probability": 0.999,
+          "percentage": 99.9
+        },
+        {
+          "class_id": 42,
+          "class_name": "End of no passing by vehicles over 3.5 metric tons",
+          "category": "Derestriction",
+          "probability": 0.0006,
+          "percentage": 0.06
+        },
+        {
+          "class_id": 3,
+          "class_name": "Speed limit (60km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0001,
+          "percentage": 0.01
+        }
+      ]
+    },
+    {
+      "true_class_id": 7,
+      "true_class_name": "Speed limit (100km/h)",
+      "predicted_class_id": 7,
+      "predicted_class_name": "Speed limit (100km/h)",
+      "is_correct": true,
+      "confidence": 0.9933,
+      "confidence_percentage": 99.33,
+      "entropy": 0.0723,
+      "margin": 0.9894,
+      "latency_ms": 3.7,
+      "top5": [
+        {
+          "class_id": 7,
+          "class_name": "Speed limit (100km/h)",
+          "category": "Speed Limit",
+          "probability": 0.9933,
+          "percentage": 99.33
+        },
+        {
+          "class_id": 5,
+          "class_name": "Speed limit (80km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0039,
+          "percentage": 0.39
+        },
+        {
+          "class_id": 8,
+          "class_name": "Speed limit (120km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0016,
+          "percentage": 0.16
+        }
+      ]
+    },
+    {
+      "true_class_id": 8,
+      "true_class_name": "Speed limit (120km/h)",
+      "predicted_class_id": 8,
+      "predicted_class_name": "Speed limit (120km/h)",
+      "is_correct": true,
+      "confidence": 0.9998,
+      "confidence_percentage": 99.98,
+      "entropy": 0.0031,
+      "margin": 0.9997,
+      "latency_ms": 3.54,
+      "top5": [
+        {
+          "class_id": 8,
+          "class_name": "Speed limit (120km/h)",
+          "category": "Speed Limit",
+          "probability": 0.9998,
+          "percentage": 99.98
+        },
+        {
+          "class_id": 7,
+          "class_name": "Speed limit (100km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0001,
+          "percentage": 0.01
+        },
+        {
+          "class_id": 5,
+          "class_name": "Speed limit (80km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0,
+          "percentage": 0.0
+        }
+      ]
+    },
+    {
+      "true_class_id": 9,
+      "true_class_name": "No passing",
+      "predicted_class_id": 9,
+      "predicted_class_name": "No passing",
+      "is_correct": true,
+      "confidence": 0.9979,
+      "confidence_percentage": 99.79,
+      "entropy": 0.0285,
+      "margin": 0.9972,
+      "latency_ms": 2.1,
+      "top5": [
+        {
+          "class_id": 9,
+          "class_name": "No passing",
+          "category": "Prohibitory",
+          "probability": 0.9979,
+          "percentage": 99.79
+        },
+        {
+          "class_id": 10,
+          "class_name": "No passing for vehicles over 3.5 metric tons",
+          "category": "Prohibitory",
+          "probability": 0.0007,
+          "percentage": 0.07
+        },
+        {
+          "class_id": 16,
+          "class_name": "Vehicles over 3.5 metric tons prohibited",
+          "category": "Prohibitory",
+          "probability": 0.0006,
+          "percentage": 0.06
+        }
+      ]
+    },
+    {
+      "true_class_id": 10,
+      "true_class_name": "No passing for vehicles over 3.5 metric tons",
+      "predicted_class_id": 10,
+      "predicted_class_name": "No passing for vehicles over 3.5 metric tons",
+      "is_correct": true,
+      "confidence": 0.9993,
+      "confidence_percentage": 99.93,
+      "entropy": 0.0101,
+      "margin": 0.9992,
+      "latency_ms": 1.85,
+      "top5": [
+        {
+          "class_id": 10,
+          "class_name": "No passing for vehicles over 3.5 metric tons",
+          "category": "Prohibitory",
+          "probability": 0.9993,
+          "percentage": 99.93
+        },
+        {
+          "class_id": 9,
+          "class_name": "No passing",
+          "category": "Prohibitory",
+          "probability": 0.0002,
+          "percentage": 0.02
+        },
+        {
+          "class_id": 5,
+          "class_name": "Speed limit (80km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0001,
+          "percentage": 0.01
+        }
+      ]
+    },
+    {
+      "true_class_id": 11,
+      "true_class_name": "Right-of-way at next intersection",
+      "predicted_class_id": 11,
+      "predicted_class_name": "Right-of-way at next intersection",
+      "is_correct": true,
+      "confidence": 0.9146,
+      "confidence_percentage": 91.46,
+      "entropy": 0.6328,
+      "margin": 0.8659,
+      "latency_ms": 8.25,
+      "top5": [
+        {
+          "class_id": 11,
+          "class_name": "Right-of-way at next intersection",
+          "category": "Danger/Warning",
+          "probability": 0.9146,
+          "percentage": 91.46
+        },
+        {
+          "class_id": 30,
+          "class_name": "Beware of ice/snow",
+          "category": "Danger/Warning",
+          "probability": 0.0487,
+          "percentage": 4.87
+        },
+        {
+          "class_id": 28,
+          "class_name": "Children crossing",
+          "category": "Danger/Warning",
+          "probability": 0.0135,
+          "percentage": 1.35
+        }
+      ]
+    },
+    {
+      "true_class_id": 12,
+      "true_class_name": "Priority road",
+      "predicted_class_id": 12,
+      "predicted_class_name": "Priority road",
+      "is_correct": true,
+      "confidence": 0.9996,
+      "confidence_percentage": 99.96,
+      "entropy": 0.0063,
+      "margin": 0.9996,
+      "latency_ms": 0.0,
+      "top5": [
+        {
+          "class_id": 12,
+          "class_name": "Priority road",
+          "category": "Priority",
+          "probability": 0.9996,
+          "percentage": 99.96
+        },
+        {
+          "class_id": 25,
+          "class_name": "Road work",
+          "category": "Danger/Warning",
+          "probability": 0.0,
+          "percentage": 0.0
+        },
+        {
+          "class_id": 42,
+          "class_name": "End of no passing by vehicles over 3.5 metric tons",
+          "category": "Derestriction",
+          "probability": 0.0,
+          "percentage": 0.0
+        }
+      ]
+    },
+    {
+      "true_class_id": 13,
+      "true_class_name": "Yield",
+      "predicted_class_id": 13,
+      "predicted_class_name": "Yield",
+      "is_correct": true,
+      "confidence": 0.9977,
+      "confidence_percentage": 99.77,
+      "entropy": 0.0328,
+      "margin": 0.997,
+      "latency_ms": 10.54,
+      "top5": [
+        {
+          "class_id": 13,
+          "class_name": "Yield",
+          "category": "Yield/Priority",
+          "probability": 0.9977,
+          "percentage": 99.77
+        },
+        {
+          "class_id": 3,
+          "class_name": "Speed limit (60km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0006,
+          "percentage": 0.06
+        },
+        {
+          "class_id": 32,
+          "class_name": "End of all speed and passing limits",
+          "category": "Derestriction",
+          "probability": 0.0003,
+          "percentage": 0.03
+        }
+      ]
+    },
+    {
+      "true_class_id": 14,
+      "true_class_name": "Stop",
+      "predicted_class_id": 14,
+      "predicted_class_name": "Stop",
+      "is_correct": true,
+      "confidence": 0.9993,
+      "confidence_percentage": 99.93,
+      "entropy": 0.0106,
+      "margin": 0.999,
+      "latency_ms": 4.13,
+      "top5": [
+        {
+          "class_id": 14,
+          "class_name": "Stop",
+          "category": "Stop/Mandatory",
+          "probability": 0.9993,
+          "percentage": 99.93
+        },
+        {
+          "class_id": 17,
+          "class_name": "No entry",
+          "category": "Prohibitory",
+          "probability": 0.0003,
+          "percentage": 0.03
+        },
+        {
+          "class_id": 0,
+          "class_name": "Speed limit (20km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0002,
+          "percentage": 0.02
+        }
+      ]
+    },
+    {
+      "true_class_id": 15,
+      "true_class_name": "No vehicles",
+      "predicted_class_id": 15,
+      "predicted_class_name": "No vehicles",
+      "is_correct": true,
+      "confidence": 0.9706,
+      "confidence_percentage": 97.06,
+      "entropy": 0.273,
+      "margin": 0.9582,
+      "latency_ms": 6.0,
+      "top5": [
+        {
+          "class_id": 15,
+          "class_name": "No vehicles",
+          "category": "Prohibitory",
+          "probability": 0.9706,
+          "percentage": 97.06
+        },
+        {
+          "class_id": 18,
+          "class_name": "General caution",
+          "category": "Danger/Warning",
+          "probability": 0.0124,
+          "percentage": 1.24
+        },
+        {
+          "class_id": 22,
+          "class_name": "Bumpy road",
+          "category": "Danger/Warning",
+          "probability": 0.008,
+          "percentage": 0.8
+        }
+      ]
+    },
+    {
+      "true_class_id": 16,
+      "true_class_name": "Vehicles over 3.5 metric tons prohibited",
+      "predicted_class_id": 16,
+      "predicted_class_name": "Vehicles over 3.5 metric tons prohibited",
+      "is_correct": true,
+      "confidence": 0.9996,
+      "confidence_percentage": 99.96,
+      "entropy": 0.0057,
+      "margin": 0.9995,
+      "latency_ms": 5.78,
+      "top5": [
+        {
+          "class_id": 16,
+          "class_name": "Vehicles over 3.5 metric tons prohibited",
+          "category": "Prohibitory",
+          "probability": 0.9996,
+          "percentage": 99.96
+        },
+        {
+          "class_id": 7,
+          "class_name": "Speed limit (100km/h)",
+          "category": "Speed Limit",
+          "probability": 0.0002,
+          "percentage": 0.02
+        },
+        {
+          "class_id": 9,
+          "class_name": "No passing",
+          "category": "Prohibitory",
+          "probability": 0.0001,
+          "percentage": 0.01
+        }
+      ]
+    },
+    {
+      "true_class_id": 17,
+      "true_class_name": "No entry",
+      "predicted_class_id": 17,
+      "predicted_class_name": "No entry",
+      "is_correct": true,
+      "confidence": 0.998,
+      "confidence_percentage": 99.8,
+      "entropy": 0.026,
+      "margin": 0.9968,
+      "latency_ms": 4.16,
+      "top5": [
+        {
+          "class_id": 17,
+          "class_name": "No entry",
+          "category": "Prohibitory",
+          "probability": 0.998,
+          "percentage": 99.8
+        },
+        {
+          "class_id": 10,
+          "class_name": "No passing for vehicles over 3.5 metric tons",
+          "category": "Prohibitory",
+          "probability": 0.0012,
+          "percentage": 0.12
+        },
+        {
+          "class_id": 20,
+          "class_name": "Dangerous curve to the right",
+          "category": "Danger/Warning",
+          "probability": 0.0002,
+          "percentage": 0.02
+        }
+      ]
+    },
+    {
+      "true_class_id": 18,
+      "true_class_name": "General caution",
+      "predicted_class_id": 18,
+      "predicted_class_name": "General caution",
+      "is_correct": true,
+      "confidence": 0.9906,
+      "confidence_percentage": 99.06,
+      "entropy": 0.1154,
+      "margin": 0.9889,
+      "latency_ms": 0.0,
+      "top5": [
+        {
+          "class_id": 18,
+          "class_name": "General caution",
+          "category": "Danger/Warning",
+          "probability": 0.9906,
+          "percentage": 99.06
+        },
+        {
+          "class_id": 26,
+          "class_name": "Traffic signals",
+          "category": "Danger/Warning",
+          "probability": 0.0017,
+          "percentage": 0.17
+        },
+        {
+          "class_id": 27,
+          "class_name": "Pedestrians",
+          "category": "Danger/Warning",
+          "probability": 0.0013,
+          "percentage": 0.13
+        }
+      ]
+    },
+    {
+      "true_class_id": 19,
+      "true_class_name": "Dangerous curve to the left",
+      "predicted_class_id": 19,
+      "predicted_class_name": "Dangerous curve to the left",
+      "is_correct": true,
+      "confidence": 0.8703,
+      "confidence_percentage": 87.03,
+      "entropy": 0.6703,
+      "margin": 0.7571,
+      "latency_ms": 4.22,
+      "top5": [
+        {
+          "class_id": 19,
+          "class_name": "Dangerous curve to the left",
+          "category": "Danger/Warning",
+          "probability": 0.8703,
+          "percentage": 87.03
+        },
+        {
+          "class_id": 23,
+          "class_name": "Slippery road",
+          "category": "Danger/Warning",
+          "probability": 0.1133,
+          "percentage": 11.33
+        },
+        {
+          "class_id": 31,
+          "class_name": "Wild animals crossing",
+          "category": "Danger/Warning",
+          "probability": 0.0063,
+          "percentage": 0.63
+        }
+      ]
+    },
+    {
+      "true_class_id": 20,
+      "true_class_name": "Dangerous curve to the right",
+      "predicted_class_id": 20,
+      "predicted_class_name": "Dangerous curve to the right",
+      "is_correct": true,
+      "confidence": 0.9748,
+      "confidence_percentage": 97.48,
+      "entropy": 0.2298,
+      "margin": 0.9601,
+      "latency_ms": 3.67,
+      "top5": [
+        {
+          "class_id": 20,
+          "class_name": "Dangerous curve to the right",
+          "category": "Danger/Warning",
+          "probability": 0.9748,
+          "percentage": 97.48
+        },
+        {
+          "class_id": 23,
+          "class_name": "Slippery road",
+          "category": "Danger/Warning",
+          "probability": 0.0148,
+          "percentage": 1.48
+        },
+        {
+          "class_id": 30,
+          "class_name": "Beware of ice/snow",
+          "category": "Danger/Warning",
+          "probability": 0.003,
+          "percentage": 0.3
+        }
+      ]
+    },
+    {
+      "true_class_id": 21,
+      "true_class_name": "Double curve",
+      "predicted_class_id": 21,
+      "predicted_class_name": "Double curve",
+      "is_correct": true,
+      "confidence": 0.9778,
+      "confidence_percentage": 97.78,
+      "entropy": 0.2067,
+      "margin": 0.9675,
+      "latency_ms": 6.0,
+      "top5": [
+        {
+          "class_id": 21,
+          "class_name": "Double curve",
+          "category": "Danger/Warning",
+          "probability": 0.9778,
+          "percentage": 97.78
+        },
+        {
+          "class_id": 24,
+          "class_name": "Road narrows on the right",
+          "category": "Danger/Warning",
+          "probability": 0.0103,
+          "percentage": 1.03
+        },
+        {
+          "class_id": 19,
+          "class_name": "Dangerous curve to the left",
+          "category": "Danger/Warning",
+          "probability": 0.0037,
+          "percentage": 0.37
+        }
+      ]
+    },
+    {
+      "true_class_id": 22,
+      "true_class_name": "Bumpy road",
+      "predicted_class_id": 22,
+      "predicted_class_name": "Bumpy road",
+      "is_correct": true,
+      "confidence": 0.9979,
+      "confidence_percentage": 99.79,
+      "entropy": 0.0277,
+      "margin": 0.9971,
+      "latency_ms": 0.0,
+      "top5": [
+        {
+          "class_id": 22,
+          "class_name": "Bumpy road",
+          "category": "Danger/Warning",
+          "probability": 0.9979,
+          "percentage": 99.79
+        },
+        {
+          "class_id": 29,
+          "class_name": "Bicycles crossing",
+          "category": "Danger/Warning",
+          "probability": 0.0008,
+          "percentage": 0.08
+        },
+        {
+          "class_id": 15,
+          "class_name": "No vehicles",
+          "category": "Prohibitory",
+          "probability": 0.0005,
+          "percentage": 0.05
+        }
+      ]
+    },
+    {
+      "true_class_id": 23,
+      "true_class_name": "Slippery road",
+      "predicted_class_id": 23,
+      "predicted_class_name": "Slippery road",
+      "is_correct": true,
+      "confidence": 0.9248,
+      "confidence_percentage": 92.48,
+      "entropy": 0.4224,
+      "margin": 0.8538,
+      "latency_ms": 1.51,
+      "top5": [
+        {
+          "class_id": 23,
+          "class_name": "Slippery road",
+          "category": "Danger/Warning",
+          "probability": 0.9248,
+          "percentage": 92.48
+        },
+        {
+          "class_id": 20,
+          "class_name": "Dangerous curve to the right",
+          "category": "Danger/Warning",
+          "probability": 0.0711,
+          "percentage": 7.11
+        },
+        {
+          "class_id": 29,
+          "class_name": "Bicycles crossing",
+          "category": "Danger/Warning",
+          "probability": 0.001,
+          "percentage": 0.1
+        }
+      ]
+    },
+    {
+      "true_class_id": 24,
+      "true_class_name": "Road narrows on the right",
+      "predicted_class_id": 28,
+      "predicted_class_name": "Children crossing",
+      "is_correct": false,
+      "confidence": 0.3035,
+      "confidence_percentage": 30.35,
+      "entropy": 2.4313,
+      "margin": 0.0328,
+      "latency_ms": 6.35,
+      "top5": [
+        {
+          "class_id": 28,
+          "class_name": "Children crossing",
+          "category": "Danger/Warning",
+          "probability": 0.3035,
+          "percentage": 30.35
+        },
+        {
+          "class_id": 24,
+          "class_name": "Road narrows on the right",
+          "category": "Danger/Warning",
+          "probability": 0.2706,
+          "percentage": 27.06
+        },
+        {
+          "class_id": 27,
+          "class_name": "Pedestrians",
+          "category": "Danger/Warning",
+          "probability": 0.1762,
+          "percentage": 17.62
+        }
+      ]
+    },
+    {
+      "true_class_id": 25,
+      "true_class_name": "Road work",
+      "predicted_class_id": 25,
+      "predicted_class_name": "Road work",
+      "is_correct": true,
+      "confidence": 0.9999,
+      "confidence_percentage": 99.99,
+      "entropy": 0.0023,
+      "margin": 0.9998,
+      "latency_ms": 6.02,
+      "top5": [
+        {
+          "class_id": 25,
+          "class_name": "Road work",
+          "category": "Danger/Warning",
+          "probability": 0.9999,
+          "percentage": 99.99
+        },
+        {
+          "class_id": 22,
+          "class_name": "Bumpy road",
+          "category": "Danger/Warning",
+          "probability": 0.0001,
+          "percentage": 0.01
+        },
+        {
+          "class_id": 29,
+          "class_name": "Bicycles crossing",
+          "category": "Danger/Warning",
+          "probability": 0.0,
+          "percentage": 0.0
+        }
+      ]
+    },
+    {
+      "true_class_id": 26,
+      "true_class_name": "Traffic signals",
+      "predicted_class_id": 26,
+      "predicted_class_name": "Traffic signals",
+      "is_correct": true,
+      "confidence": 0.9894,
+      "confidence_percentage": 98.94,
+      "entropy": 0.1102,
+      "margin": 0.9855,
+      "latency_ms": 6.69,
+      "top5": [
+        {
+          "class_id": 26,
+          "class_name": "Traffic signals",
+          "category": "Danger/Warning",
+          "probability": 0.9894,
+          "percentage": 98.94
+        },
+        {
+          "class_id": 27,
+          "class_name": "Pedestrians",
+          "category": "Danger/Warning",
+          "probability": 0.004,
+          "percentage": 0.4
+        },
+        {
+          "class_id": 18,
+          "class_name": "General caution",
+          "category": "Danger/Warning",
+          "probability": 0.004,
+          "percentage": 0.4
+        }
+      ]
+    },
+    {
+      "true_class_id": 27,
+      "true_class_name": "Pedestrians",
+      "predicted_class_id": 27,
+      "predicted_class_name": "Pedestrians",
+      "is_correct": true,
+      "confidence": 0.9802,
+      "confidence_percentage": 98.02,
+      "entropy": 0.1793,
+      "margin": 0.9714,
+      "latency_ms": 4.08,
+      "top5": [
+        {
+          "class_id": 27,
+          "class_name": "Pedestrians",
+          "category": "Danger/Warning",
+          "probability": 0.9802,
+          "percentage": 98.02
+        },
+        {
+          "class_id": 18,
+          "class_name": "General caution",
+          "category": "Danger/Warning",
+          "probability": 0.0088,
+          "percentage": 0.88
+        },
+        {
+          "class_id": 11,
+          "class_name": "Right-of-way at next intersection",
+          "category": "Danger/Warning",
+          "probability": 0.0057,
+          "percentage": 0.57
+        }
+      ]
+    },
+    {
+      "true_class_id": 28,
+      "true_class_name": "Children crossing",
+      "predicted_class_id": 28,
+      "predicted_class_name": "Children crossing",
+      "is_correct": true,
+      "confidence": 0.9966,
+      "confidence_percentage": 99.66,
+      "entropy": 0.0383,
+      "margin": 0.9939,
+      "latency_ms": 3.5,
+      "top5": [
+        {
+          "class_id": 28,
+          "class_name": "Children crossing",
+          "category": "Danger/Warning",
+          "probability": 0.9966,
+          "percentage": 99.66
+        },
+        {
+          "class_id": 29,
+          "class_name": "Bicycles crossing",
+          "category": "Danger/Warning",
+          "probability": 0.0027,
+          "percentage": 0.27
+        },
+        {
+          "class_id": 11,
+          "class_name": "Right-of-way at next intersection",
+          "category": "Danger/Warning",
+          "probability": 0.0002,
+          "percentage": 0.02
+        }
+      ]
+    },
+    {
+      "true_class_id": 29,
+      "true_class_name": "Bicycles crossing",
+      "predicted_class_id": 29,
+      "predicted_class_name": "Bicycles crossing",
+      "is_correct": true,
+      "confidence": 0.9122,
+      "confidence_percentage": 91.22,
+      "entropy": 0.6975,
+      "margin": 0.8926,
+      "latency_ms": 1.81,
+      "top5": [
+        {
+          "class_id": 29,
+          "class_name": "Bicycles crossing",
+          "category": "Danger/Warning",
+          "probability": 0.9122,
+          "percentage": 91.22
+        },
+        {
+          "class_id": 23,
+          "class_name": "Slippery road",
+          "category": "Danger/Warning",
+          "probability": 0.0196,
+          "percentage": 1.96
+        },
+        {
+          "class_id": 25,
+          "class_name": "Road work",
+          "category": "Danger/Warning",
+          "probability": 0.0185,
+          "percentage": 1.85
+        }
+      ]
+    },
+    {
+      "true_class_id": 30,
+      "true_class_name": "Beware of ice/snow",
+      "predicted_class_id": 30,
+      "predicted_class_name": "Beware of ice/snow",
+      "is_correct": true,
+      "confidence": 0.6533,
+      "confidence_percentage": 65.33,
+      "entropy": 1.3174,
+      "margin": 0.363,
+      "latency_ms": 0.0,
+      "top5": [
+        {
+          "class_id": 30,
+          "class_name": "Beware of ice/snow",
+          "category": "Danger/Warning",
+          "probability": 0.6533,
+          "percentage": 65.33
+        },
+        {
+          "class_id": 11,
+          "class_name": "Right-of-way at next intersection",
+          "category": "Danger/Warning",
+          "probability": 0.2903,
+          "percentage": 29.03
+        },
+        {
+          "class_id": 20,
+          "class_name": "Dangerous curve to the right",
+          "category": "Danger/Warning",
+          "probability": 0.0276,
+          "percentage": 2.76
+        }
+      ]
+    },
+    {
+      "true_class_id": 31,
+      "true_class_name": "Wild animals crossing",
+      "predicted_class_id": 31,
+      "predicted_class_name": "Wild animals crossing",
+      "is_correct": true,
+      "confidence": 0.9964,
+      "confidence_percentage": 99.64,
+      "entropy": 0.0428,
+      "margin": 0.9945,
+      "latency_ms": 1.08,
+      "top5": [
+        {
+          "class_id": 31,
+          "class_name": "Wild animals crossing",
+          "category": "Danger/Warning",
+          "probability": 0.9964,
+          "percentage": 99.64
+        },
+        {
+          "class_id": 21,
+          "class_name": "Double curve",
+          "category": "Danger/Warning",
+          "probability": 0.0019,
+          "percentage": 0.19
+        },
+        {
+          "class_id": 23,
+          "class_name": "Slippery road",
+          "category": "Danger/Warning",
+          "probability": 0.0007,
+          "percentage": 0.07
+        }
+      ]
+    },
+    {
+      "true_class_id": 32,
+      "true_class_name": "End of all speed and passing limits",
+      "predicted_class_id": 32,
+      "predicted_class_name": "End of all speed and passing limits",
+      "is_correct": true,
+      "confidence": 0.7653,
+      "confidence_percentage": 76.53,
+      "entropy": 1.5535,
+      "margin": 0.6865,
+      "latency_ms": 4.02,
+      "top5": [
+        {
+          "class_id": 32,
+          "class_name": "End of all speed and passing limits",
+          "category": "Derestriction",
+          "probability": 0.7653,
+          "percentage": 76.53
+        },
+        {
+          "class_id": 6,
+          "class_name": "End of speed limit (80km/h)",
+          "category": "Derestriction",
+          "probability": 0.0788,
+          "percentage": 7.88
+        },
+        {
+          "class_id": 13,
+          "class_name": "Yield",
+          "category": "Yield/Priority",
+          "probability": 0.0355,
+          "percentage": 3.55
+        }
+      ]
+    },
+    {
+      "true_class_id": 33,
+      "true_class_name": "Turn right ahead",
+      "predicted_class_id": 33,
+      "predicted_class_name": "Turn right ahead",
+      "is_correct": true,
+      "confidence": 0.992,
+      "confidence_percentage": 99.2,
+      "entropy": 0.0963,
+      "margin": 0.9893,
+      "latency_ms": 4.07,
+      "top5": [
+        {
+          "class_id": 33,
+          "class_name": "Turn right ahead",
+          "category": "Mandatory",
+          "probability": 0.992,
+          "percentage": 99.2
+        },
+        {
+          "class_id": 39,
+          "class_name": "Keep left",
+          "category": "Mandatory",
+          "probability": 0.0026,
+          "percentage": 0.26
+        },
+        {
+          "class_id": 35,
+          "class_name": "Ahead only",
+          "category": "Mandatory",
+          "probability": 0.0009,
+          "percentage": 0.09
+        }
+      ]
+    },
+    {
+      "true_class_id": 34,
+      "true_class_name": "Turn left ahead",
+      "predicted_class_id": 34,
+      "predicted_class_name": "Turn left ahead",
+      "is_correct": true,
+      "confidence": 0.9534,
+      "confidence_percentage": 95.34,
+      "entropy": 0.2937,
+      "margin": 0.9097,
+      "latency_ms": 6.03,
+      "top5": [
+        {
+          "class_id": 34,
+          "class_name": "Turn left ahead",
+          "category": "Mandatory",
+          "probability": 0.9534,
+          "percentage": 95.34
+        },
+        {
+          "class_id": 35,
+          "class_name": "Ahead only",
+          "category": "Mandatory",
+          "probability": 0.0437,
+          "percentage": 4.37
+        },
+        {
+          "class_id": 38,
+          "class_name": "Keep right",
+          "category": "Mandatory",
+          "probability": 0.0015,
+          "percentage": 0.15
+        }
+      ]
+    },
+    {
+      "true_class_id": 35,
+      "true_class_name": "Ahead only",
+      "predicted_class_id": 35,
+      "predicted_class_name": "Ahead only",
+      "is_correct": true,
+      "confidence": 0.9935,
+      "confidence_percentage": 99.35,
+      "entropy": 0.074,
+      "margin": 0.9915,
+      "latency_ms": 2.06,
+      "top5": [
+        {
+          "class_id": 35,
+          "class_name": "Ahead only",
+          "category": "Mandatory",
+          "probability": 0.9935,
+          "percentage": 99.35
+        },
+        {
+          "class_id": 37,
+          "class_name": "Go straight or left",
+          "category": "Mandatory",
+          "probability": 0.0019,
+          "percentage": 0.19
+        },
+        {
+          "class_id": 36,
+          "class_name": "Go straight or right",
+          "category": "Mandatory",
+          "probability": 0.0015,
+          "percentage": 0.15
+        }
+      ]
+    },
+    {
+      "true_class_id": 36,
+      "true_class_name": "Go straight or right",
+      "predicted_class_id": 36,
+      "predicted_class_name": "Go straight or right",
+      "is_correct": true,
+      "confidence": 0.9951,
+      "confidence_percentage": 99.51,
+      "entropy": 0.0514,
+      "margin": 0.9912,
+      "latency_ms": 3.58,
+      "top5": [
+        {
+          "class_id": 36,
+          "class_name": "Go straight or right",
+          "category": "Mandatory",
+          "probability": 0.9951,
+          "percentage": 99.51
+        },
+        {
+          "class_id": 35,
+          "class_name": "Ahead only",
+          "category": "Mandatory",
+          "probability": 0.0038,
+          "percentage": 0.38
+        },
+        {
+          "class_id": 38,
+          "class_name": "Keep right",
+          "category": "Mandatory",
+          "probability": 0.0006,
+          "percentage": 0.06
+        }
+      ]
+    },
+    {
+      "true_class_id": 37,
+      "true_class_name": "Go straight or left",
+      "predicted_class_id": 37,
+      "predicted_class_name": "Go straight or left",
+      "is_correct": true,
+      "confidence": 0.984,
+      "confidence_percentage": 98.4,
+      "entropy": 0.1644,
+      "margin": 0.9787,
+      "latency_ms": 0.0,
+      "top5": [
+        {
+          "class_id": 37,
+          "class_name": "Go straight or left",
+          "category": "Mandatory",
+          "probability": 0.984,
+          "percentage": 98.4
+        },
+        {
+          "class_id": 39,
+          "class_name": "Keep left",
+          "category": "Mandatory",
+          "probability": 0.0052,
+          "percentage": 0.52
+        },
+        {
+          "class_id": 35,
+          "class_name": "Ahead only",
+          "category": "Mandatory",
+          "probability": 0.0037,
+          "percentage": 0.37
+        }
+      ]
+    },
+    {
+      "true_class_id": 38,
+      "true_class_name": "Keep right",
+      "predicted_class_id": 38,
+      "predicted_class_name": "Keep right",
+      "is_correct": true,
+      "confidence": 0.9929,
+      "confidence_percentage": 99.29,
+      "entropy": 0.0765,
+      "margin": 0.9887,
+      "latency_ms": 10.54,
+      "top5": [
+        {
+          "class_id": 38,
+          "class_name": "Keep right",
+          "category": "Mandatory",
+          "probability": 0.9929,
+          "percentage": 99.29
+        },
+        {
+          "class_id": 40,
+          "class_name": "Roundabout mandatory",
+          "category": "Mandatory",
+          "probability": 0.0042,
+          "percentage": 0.42
+        },
+        {
+          "class_id": 34,
+          "class_name": "Turn left ahead",
+          "category": "Mandatory",
+          "probability": 0.0014,
+          "percentage": 0.14
+        }
+      ]
+    },
+    {
+      "true_class_id": 39,
+      "true_class_name": "Keep left",
+      "predicted_class_id": 39,
+      "predicted_class_name": "Keep left",
+      "is_correct": true,
+      "confidence": 0.9952,
+      "confidence_percentage": 99.52,
+      "entropy": 0.0552,
+      "margin": 0.9928,
+      "latency_ms": 4.02,
+      "top5": [
+        {
+          "class_id": 39,
+          "class_name": "Keep left",
+          "category": "Mandatory",
+          "probability": 0.9952,
+          "percentage": 99.52
+        },
+        {
+          "class_id": 37,
+          "class_name": "Go straight or left",
+          "category": "Mandatory",
+          "probability": 0.0025,
+          "percentage": 0.25
+        },
+        {
+          "class_id": 33,
+          "class_name": "Turn right ahead",
+          "category": "Mandatory",
+          "probability": 0.0007,
+          "percentage": 0.07
+        }
+      ]
+    },
+    {
+      "true_class_id": 40,
+      "true_class_name": "Roundabout mandatory",
+      "predicted_class_id": 40,
+      "predicted_class_name": "Roundabout mandatory",
+      "is_correct": true,
+      "confidence": 0.9885,
+      "confidence_percentage": 98.85,
+      "entropy": 0.1243,
+      "margin": 0.9841,
+      "latency_ms": 4.21,
+      "top5": [
+        {
+          "class_id": 40,
+          "class_name": "Roundabout mandatory",
+          "category": "Mandatory",
+          "probability": 0.9885,
+          "percentage": 98.85
+        },
+        {
+          "class_id": 38,
+          "class_name": "Keep right",
+          "category": "Mandatory",
+          "probability": 0.0045,
+          "percentage": 0.45
+        },
+        {
+          "class_id": 34,
+          "class_name": "Turn left ahead",
+          "category": "Mandatory",
+          "probability": 0.0022,
+          "percentage": 0.22
+        }
+      ]
+    },
+    {
+      "true_class_id": 41,
+      "true_class_name": "End of no passing",
+      "predicted_class_id": 41,
+      "predicted_class_name": "End of no passing",
+      "is_correct": true,
+      "confidence": 0.9701,
+      "confidence_percentage": 97.01,
+      "entropy": 0.2425,
+      "margin": 0.9488,
+      "latency_ms": 4.41,
+      "top5": [
+        {
+          "class_id": 41,
+          "class_name": "End of no passing",
+          "category": "Derestriction",
+          "probability": 0.9701,
+          "percentage": 97.01
+        },
+        {
+          "class_id": 32,
+          "class_name": "End of all speed and passing limits",
+          "category": "Derestriction",
+          "probability": 0.0213,
+          "percentage": 2.13
+        },
+        {
+          "class_id": 42,
+          "class_name": "End of no passing by vehicles over 3.5 metric tons",
+          "category": "Derestriction",
+          "probability": 0.0043,
+          "percentage": 0.43
+        }
+      ]
+    },
+    {
+      "true_class_id": 42,
+      "true_class_name": "End of no passing by vehicles over 3.5 metric tons",
+      "predicted_class_id": 42,
+      "predicted_class_name": "End of no passing by vehicles over 3.5 metric tons",
+      "is_correct": true,
+      "confidence": 0.9859,
+      "confidence_percentage": 98.59,
+      "entropy": 0.123,
+      "margin": 0.9743,
+      "latency_ms": 1.39,
+      "top5": [
+        {
+          "class_id": 42,
+          "class_name": "End of no passing by vehicles over 3.5 metric tons",
+          "category": "Derestriction",
+          "probability": 0.9859,
+          "percentage": 98.59
+        },
+        {
+          "class_id": 6,
+          "class_name": "End of speed limit (80km/h)",
+          "category": "Derestriction",
+          "probability": 0.0116,
+          "percentage": 1.16
+        },
+        {
+          "class_id": 41,
+          "class_name": "End of no passing",
+          "category": "Derestriction",
+          "probability": 0.0011,
+          "percentage": 0.11
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-11-16 17:37:13",
+  "test_samples_evaluated": 150,
+  "clean_baseline_accuracy_percentage": 97.33,
+  "degraded_accuracy_percentage": 74.67,
+  "restored_accuracy_percentage": 73.33,
+  "accuracy_gain_percentage": -1.34,
+  "mean_psnr_degraded_db": 19.1,
+  "mean_psnr_restored_db": 17.33,
+  "psnr_gain_db": -1.77,
+  "mean_ssim_degraded": 0.6047,
+  "mean_ssim_restored": 0.6269,
+  "ssim_gain": 0.0222,
+  "mean_confidence_degraded_percentage": 81.03,
+  "mean_confidence_restored_percentage": 79.66,
+  "confidence_gain_percentage": -1.37,
+  "mean_blur_laplacian_degraded": 1490.2,
+  "mean_blur_laplacian_restored": 3062.7,
+  "mean_readability_degraded": 62.6,
+  "mean_readability_restored": 80.2,
+  "comparison_breakdown": {
+    "improved_confidence_cases": 28,
+    "reduced_confidence_cases": 68,
+    "unchanged_cases": 54
+  }
+}

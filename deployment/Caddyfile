@@ -1,0 +1,26 @@
+{$DOMAIN:localhost} {
+    # Reverse proxy backend API and WebSocket endpoints
+    handle /api/* {
+        reverse_proxy backend:8000
+    }
+    handle /ws/* {
+        reverse_proxy backend:8000
+    }
+    handle /uploads/* {
+        reverse_proxy backend:8000
+    }
+    handle /dataset/* {
+        reverse_proxy backend:8000
+    }
+    handle /health {
+        reverse_proxy backend:8000
+    }
+
+    # Reverse proxy frontend React web app
+    handle {
+        reverse_proxy web:80
+    }
+
+    # High performance compression
+    encode gzip zstd
+}

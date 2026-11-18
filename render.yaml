@@ -1,0 +1,52 @@
+# ==============================================================================
+# Traffic Sign AI - Render Infrastructure Blueprint
+# Deploys FastAPI Backend (PyTorch AI Inference), React Frontend & PostgreSQL DB
+# ==============================================================================
+services:
+  # 1. FastAPI Deep Learning Backend Service
+  - type: web
+    name: traffic-sign-backend
+    runtime: docker
+    dockerfilePath: deployment/Dockerfile.backend
+    dockerContext: .
+    plan: standard
+    region: oregon
+    healthCheckPath: /health
+    disk:
+      name: traffic-sign-storage
+      mountPath: /app/uploads
+      sizeGB: 10
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: traffic-sign-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      - key: CORS_ORIGINS
+        value: "*"
+
+  # 2. React Production Web Service (Nginx SPA + Reverse Proxy)
+  - type: web
+    name: traffic-sign-web
+    runtime: docker
+    dockerfilePath: deployment/Dockerfile.web
+    dockerContext: .
+    plan: starter
+    region: oregon
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: traffic-sign-backend
+          property: host
+
+databases:
+  # 3. Persistent Managed PostgreSQL Database
+  - name: traffic-sign-db
+    databaseName: traffic_sign_db
+    user: traffic_user
+    plan: free
+    region: oregon

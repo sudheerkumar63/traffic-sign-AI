@@ -1,0 +1,50 @@
+{
+  "model_version": "v1.1.0-official-gtsrb",
+  "dataset_name": "Official GTSRB Benchmark",
+  "training_samples": 39209,
+  "test_samples": 12630,
+  "total_classes": 43,
+  "epochs_trained": 3,
+  "test_accuracy": 0.9838,
+  "precision": 0.9848,
+  "recall": 0.9838,
+  "f1_score": 0.9838,
+  "reference_embeddings_count": 1200,
+  "timestamp": "2026-11-16T09:04:55Z",
+  "status": "approved",
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.6041,
+      "train_accuracy": 0.5635,
+      "test_loss": 0.2698,
+      "test_accuracy": 0.9312,
+      "precision": 0.9314,
+      "recall": 0.9312,
+      "f1_score": 0.9257,
+      "duration_s": 207.2
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.2509,
+      "train_accuracy": 0.938,
+      "test_loss": 0.0975,
+      "test_accuracy": 0.9741,
+      "precision": 0.9764,
+      "recall": 0.9741,
+      "f1_score": 0.9743,
+      "duration_s": 216.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1065,
+      "train_accuracy": 0.9766,
+      "test_loss": 0.0591,
+      "test_accuracy": 0.9838,
+      "precision": 0.9848,
+      "recall": 0.9838,
+      "f1_score": 0.9838,
+      "duration_s": 186.0
+    }
+  ]
+}
