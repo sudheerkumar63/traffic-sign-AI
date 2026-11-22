@@ -1,0 +1,31 @@
+# ==============================================================================
+# Traffic Sign AI - Python Dependencies
+# ==============================================================================
+
+# FastAPI & ASGI Server
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.17
+pydantic>=2.10.0
+
+# Database & ORM
+SQLAlchemy>=2.0.36
+
+# Machine Learning & Computer Vision
+torch>=2.1.0
+torchvision>=0.16.0
+onnxruntime>=1.18.0
+opencv-python-headless>=4.10.0
+Pillow>=10.4.0
+numpy>=1.26.0
+scipy>=1.14.0
+scikit-learn>=1.5.0
+
+# Security, Network & Utilities
+PyJWT>=2.10.0
+requests>=2.32.0
+httpx>=0.28.0
+python-dotenv>=1.0.0
+
+# Testing
+pytest>=8.0.0
