@@ -54,10 +54,16 @@ Render automatically deploys and manages all three services using the [render.ya
    - Go to [https://dashboard.render.com/blueprints](https://dashboard.render.com/blueprints).
    - Click **"New Blueprint Instance"**.
    - Select your GitHub repository (`traffic-sign-monitor`).
-   - Render automatically reads `render.yaml` and provisions:
-     1. `traffic-sign-db`: Free managed PostgreSQL database.
-     2. `traffic-sign-backend`: Docker web service with PyTorch CPU inference and persistent upload storage disk.
-     3. `traffic-sign-web`: Production React SPA web service.
+   - Render automatically reads `render.yaml` (region: `singapore`) and provisions:
+     1. `traffic-sign-db`: Free managed PostgreSQL database (1 GB SSD, 256 MB RAM).
+     2. `traffic-sign-backend`: Free Docker web service (`plan: free`, 512 MB RAM, PyTorch CPU + YOLO11n-cls inference, ephemeral filesystem).
+     3. `traffic-sign-web`: Free Render Static Site (`runtime: static`) with global CDN and `VITE_API_URL` pointing to the HTTPS backend.
+
+### Free-Tier Demonstration Limitations (Important)
+- **PostgreSQL 30-Day Expiration:** Render Free PostgreSQL databases **expire and are permanently deleted 30 days after creation**. Export data or upgrade to `basic-256mb` (~$6/mo est.) before 30 days for permanent use.
+- **Backend Spin-Down (Cold Starts):** Free web services spin down after **15 minutes of inactivity**; the first request after idle takes **30–60+ seconds** while the container boots and loads `TrafficSignCNN` + `YOLO11n-cls`.
+- **512 MB RAM Limit:** Simultaneous `TrafficSignCNN` + `YOLO11n-cls` model weights consume ~309 MB RSS (~450–650 MB steady-state). Heavy concurrent uploads or `/api/adaptation/trigger` may trigger out-of-memory (OOM) restarts on `plan: free`; upgrade to `standard` (2 GB RAM) for production reliability.
+- **No Persistent Disk on Free Tier:** Render does not support `disk:` attachments on `plan: free`, so runtime files written to `/app/uploads` or `model_weights/` do not persist across container restarts/redeploys.
    - Click **"Apply"**.
 
 3. **Public HTTPS Endpoints Generated**:

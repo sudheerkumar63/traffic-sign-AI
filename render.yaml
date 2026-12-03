@@ -1,22 +1,27 @@
 # ==============================================================================
-# Traffic Sign AI - Render Infrastructure Blueprint
-# Deploys FastAPI Backend (Docker), React Frontend (Static Site), and PostgreSQL
+# Traffic Sign AI - Render Infrastructure Blueprint (Temporary FREE Demo)
+# Deploys FastAPI Backend (Docker Free), React Frontend (Static Site), & Free DB
 # Preferred Region: singapore
+#
+# FREE-TIER LIMITATIONS:
+# 1. Backend (`plan: free`): 512 MB RAM, ~0.1 CPU, spins down after 15 min idle
+#    (30-60s cold start), and does NOT support persistent disks (ephemeral FS).
+#    NOTE: Simultaneous TrafficSignCNN + YOLO11n-cls RSS is ~309 MB (~450-650 MB
+#    steady-state); heavy concurrent requests or adaptation may exceed 512 MB.
+# 2. PostgreSQL (`plan: free`): 256 MB RAM, 1 GB SSD, EXPIRES after 30 days.
+# 3. For permanent production, upgrade backend to `standard` (2 GB RAM) + disk
+#    and PostgreSQL to `basic-256mb`+.
 # ==============================================================================
 services:
-  # 1. FastAPI Deep Learning Backend Service
+  # 1. FastAPI Deep Learning Backend Service (Free Tier - Ephemeral Filesystem)
   - type: web
     name: traffic-sign-backend
     runtime: docker
     dockerfilePath: deployment/Dockerfile.backend
     dockerContext: .
-    plan: standard
+    plan: free
     region: singapore
     healthCheckPath: /health
-    disk:
-      name: traffic-sign-storage
-      mountPath: /app/uploads
-      sizeGB: 10
     envVars:
       - key: DATABASE_URL
         fromDatabase:
@@ -30,7 +35,7 @@ services:
         # Update to the exact deployed HTTPS frontend URL if Render assigns a custom suffix
         value: "https://traffic-sign-web.onrender.com"
 
-  # 2. React Production Web Frontend (Render Static Site + CDN)
+  # 2. React Production Web Frontend (Render Static Site + CDN - Free)
   # Uses direct HTTPS/WSS calls via VITE_API_URL, avoiding Docker-only Nginx upstream `backend:8000`
   - type: web
     name: traffic-sign-web
@@ -47,9 +52,7 @@ services:
         value: "https://traffic-sign-backend.onrender.com"
 
 databases:
-  # 3. Managed PostgreSQL Database
-  # NOTE: `free` expires after 30 days on Render. For long-term production persistence,
-  # switch to `basic-256mb` (~$6/mo est.) in Render Dashboard before deploying.
+  # 3. Managed PostgreSQL Database (Free Tier - Expires after 30 days)
   - name: traffic-sign-db
     databaseName: traffic_sign_db
     user: traffic_user
