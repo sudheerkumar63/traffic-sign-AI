@@ -4,7 +4,7 @@ import {
   ShieldCheck, Activity, Cpu, LogOut, User, RefreshCw, AlertCircle, Smartphone
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../api/client';
+import { api, getApiBaseUrl } from '../api/client';
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
@@ -97,7 +97,7 @@ export const Navbar: React.FC = () => {
 
         {/* Android APK Download Button */}
         <a
-          href="/uploads/traffic-sign-monitor.apk"
+          href={`${getApiBaseUrl()}/uploads/traffic-sign-monitor.apk`}
           download="traffic-sign-monitor.apk"
           className="flex items-center space-x-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-md shadow-emerald-600/20 transition"
           title="Download Android APK (Direct Install for Phone)"

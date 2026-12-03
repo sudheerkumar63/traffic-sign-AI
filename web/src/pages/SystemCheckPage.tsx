@@ -3,7 +3,7 @@ import {
   CheckCircle2, XCircle, RefreshCw, AlertTriangle, Play, 
   Layers, ShieldCheck, Activity, Terminal
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, getApiBaseUrl } from '../api/client';
 
 interface TestSuiteItem {
   id: string;
@@ -59,7 +59,7 @@ export const SystemCheckPage: React.FC = () => {
           item.details = `Token acquired, role: ${res.user.role}`;
           item.status = 'PASSED';
         } else if (item.id === 't4') {
-          const sample = await fetch('/dataset/class_14.png');
+          const sample = await fetch(`${getApiBaseUrl()}/dataset/class_14.png`);
           const blob = await sample.blob();
           const reader = new FileReader();
           await new Promise<void>((resolve, reject) => {
@@ -77,7 +77,7 @@ export const SystemCheckPage: React.FC = () => {
           });
           item.latencyMs = Math.round(performance.now() - startT);
         } else if (item.id === 't5') {
-          const sample = await fetch('/dataset/class_2.png');
+          const sample = await fetch(`${getApiBaseUrl()}/dataset/class_2.png`);
           const blob = await sample.blob();
           const reader = new FileReader();
           await new Promise<void>((resolve, reject) => {
@@ -95,7 +95,7 @@ export const SystemCheckPage: React.FC = () => {
           });
           item.latencyMs = Math.round(performance.now() - startT);
         } else if (item.id === 't6') {
-          const sample = await fetch('/dataset/class_14.png');
+          const sample = await fetch(`${getApiBaseUrl()}/dataset/class_14.png`);
           const blob = await sample.blob();
           const reader = new FileReader();
           await new Promise<void>((resolve, reject) => {

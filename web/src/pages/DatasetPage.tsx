@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   Database, RefreshCw, Filter, Layers, Folder, Image as ImageIcon
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, getApiBaseUrl } from '../api/client';
 
 export const DatasetPage: React.FC = () => {
   const [classes, setClasses] = useState<any[]>([]);
@@ -172,7 +172,7 @@ export const DatasetPage: React.FC = () => {
 
             <div className="h-28 bg-slate-950 rounded-lg border border-slate-800/80 flex items-center justify-center p-2 group-hover:scale-105 transition-transform overflow-hidden">
               <img
-                src={c.thumbnail_url}
+                src={`${getApiBaseUrl()}${c.thumbnail_url}`}
                 alt={c.name}
                 className="max-h-24 max-w-full object-contain drop-shadow"
                 loading="lazy"

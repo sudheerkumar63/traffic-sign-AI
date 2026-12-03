@@ -3,7 +3,7 @@ import {
   FlaskConical, Play, RefreshCw, CheckCircle2, AlertTriangle, 
   Layers, ArrowRight, ShieldCheck, Cpu
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, getApiBaseUrl } from '../api/client';
 
 const EXPERIMENT_CONDITIONS = [
   { id: 'clear', name: 'Clear Weather Baseline', icon: '☀️' },
@@ -26,7 +26,7 @@ export const ExperimentsPage: React.FC = () => {
     setError(null);
     try {
       // 1. Fetch clean benchmark sample
-      const resp = await fetch(`/dataset/class_${targetClassId}.png`);
+      const resp = await fetch(`${getApiBaseUrl()}/dataset/class_${targetClassId}.png`);
       const blob = await resp.blob();
       const reader = new FileReader();
 

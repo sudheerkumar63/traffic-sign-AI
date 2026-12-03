@@ -15,6 +15,10 @@ RUN npm install
 # Copy web source code
 COPY web/ ./
 
+# Optional build-time API URL (defaults to empty string for same-origin Nginx proxy)
+ARG VITE_API_URL=""
+ENV VITE_API_URL=$VITE_API_URL
+
 # Build production distribution
 RUN npm run build
 

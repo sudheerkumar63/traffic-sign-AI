@@ -4,7 +4,17 @@
  */
 
 export const getApiBaseUrl = (): string => {
-  return localStorage.getItem("backend_url") || ((import.meta as any).env?.VITE_API_URL as string) || "";
+  const raw = (
+    localStorage.getItem("backend_url") ||
+    ((import.meta as any).env?.VITE_API_URL as string) ||
+    ""
+  )
+    .trim()
+    .replace(/\/$/, "");
+  if (!raw) return "";
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const proto = /^(localhost|127\.0\.0\.1)(:|\/|$)/i.test(raw) ? "http" : "https";
+  return `${proto}://${raw}`;
 };
 
 export const setApiBaseUrl = (url: string) => {

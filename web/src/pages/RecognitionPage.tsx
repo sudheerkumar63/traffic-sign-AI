@@ -3,7 +3,7 @@ import {
   Upload, Sparkles, AlertCircle, RefreshCw, Layers, CheckCircle2, FileImage,
   AlertOctagon, AlertTriangle
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, getApiBaseUrl } from '../api/client';
 import { FourViewComparison } from '../components/FourViewComparison';
 
 const SAMPLE_SIGNS = [
@@ -42,7 +42,7 @@ export const RecognitionPage: React.FC = () => {
       setLoading(true);
       setError(null);
       // Fetch thumbnail from static dataset
-      const res = await fetch(`/dataset/class_${classId}.png`);
+      const res = await fetch(`${getApiBaseUrl()}/dataset/class_${classId}.png`);
       const blob = await res.blob();
       const file = new File([blob], `sample_class_${classId}.png`, { type: 'image/png' });
       setSelectedFile(file);

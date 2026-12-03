@@ -135,16 +135,23 @@ def test_deployment_configs_and_frontend_api_urls():
         render_cfg = f.read()
     assert "JWT_SECRET_KEY" in render_cfg
     assert 'value: "*"' not in render_cfg
+    assert "region: singapore" in render_cfg
+    assert "runtime: static" in render_cfg
+    assert "https://traffic-sign-backend.onrender.com" in render_cfg
 
-    with open(os.path.join(root, "web", "src", "pages", "BenchmarkPage.tsx"), encoding="utf-8") as f:
-        bench_tsx = f.read()
-    assert "getApiBaseUrl" in bench_tsx
-    assert "fetch(`${getApiBaseUrl()}${samplePath}`)" in bench_tsx
+    with open(os.path.join(root, "deployment", "Dockerfile.web"), encoding="utf-8") as f:
+        dockerfile_web = f.read()
+    assert "ARG VITE_API_URL" in dockerfile_web
 
-    with open(os.path.join(root, "web", "src", "pages", "LiveCameraPage.tsx"), encoding="utf-8") as f:
-        cam_tsx = f.read()
-    assert "getApiBaseUrl" in cam_tsx
-    assert "`${getApiBaseUrl()}/api/camera/live-detect`" in cam_tsx
+    for rel_path in (
+        os.path.join("web", "src", "pages", "BenchmarkPage.tsx"),
+        os.path.join("web", "src", "pages", "LiveCameraPage.tsx"),
+        os.path.join("web", "src", "pages", "DashboardPage.tsx"),
+        os.path.join("web", "src", "pages", "DatasetPage.tsx"),
+        os.path.join("web", "src", "components", "Navbar.tsx"),
+    ):
+        with open(os.path.join(root, rel_path), encoding="utf-8") as f:
+            assert "getApiBaseUrl" in f.read(), f"Missing getApiBaseUrl in {rel_path}"
 
 
 def test_database_url_fail_fast_in_production(monkeypatch):

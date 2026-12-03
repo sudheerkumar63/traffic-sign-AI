@@ -1,6 +1,7 @@
 # ==============================================================================
 # Traffic Sign AI - Render Infrastructure Blueprint
-# Deploys FastAPI Backend (PyTorch AI Inference), React Frontend & PostgreSQL DB
+# Deploys FastAPI Backend (Docker), React Frontend (Static Site), and PostgreSQL
+# Preferred Region: singapore
 # ==============================================================================
 services:
   # 1. FastAPI Deep Learning Backend Service
@@ -10,7 +11,7 @@ services:
     dockerfilePath: deployment/Dockerfile.backend
     dockerContext: .
     plan: standard
-    region: oregon
+    region: singapore
     healthCheckPath: /health
     disk:
       name: traffic-sign-storage
@@ -26,27 +27,31 @@ services:
       - key: ENVIRONMENT
         value: production
       - key: CORS_ORIGINS
+        # Update to the exact deployed HTTPS frontend URL if Render assigns a custom suffix
         value: "https://traffic-sign-web.onrender.com"
 
-  # 2. React Production Web Service (Nginx SPA + Reverse Proxy)
+  # 2. React Production Web Frontend (Render Static Site + CDN)
+  # Uses direct HTTPS/WSS calls via VITE_API_URL, avoiding Docker-only Nginx upstream `backend:8000`
   - type: web
     name: traffic-sign-web
-    runtime: docker
-    dockerfilePath: deployment/Dockerfile.web
-    dockerContext: .
-    plan: starter
-    region: oregon
+    runtime: static
+    buildCommand: cd web && npm ci && npm run build
+    staticPublishPath: web/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
     envVars:
       - key: VITE_API_URL
-        fromService:
-          type: web
-          name: traffic-sign-backend
-          property: host
+        # Public HTTPS URL of traffic-sign-backend; update in Render if backend service URL differs
+        value: "https://traffic-sign-backend.onrender.com"
 
 databases:
-  # 3. Persistent Managed PostgreSQL Database
+  # 3. Managed PostgreSQL Database
+  # NOTE: `free` expires after 30 days on Render. For long-term production persistence,
+  # switch to `basic-256mb` (~$6/mo est.) in Render Dashboard before deploying.
   - name: traffic-sign-db
     databaseName: traffic_sign_db
     user: traffic_user
     plan: free
-    region: oregon
+    region: singapore

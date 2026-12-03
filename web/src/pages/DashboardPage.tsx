@@ -8,7 +8,7 @@ import {
 import { 
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, AreaChart, Area, CartesianGrid 
 } from 'recharts';
-import { api } from '../api/client';
+import { api, getApiBaseUrl } from '../api/client';
 
 export const DashboardPage: React.FC = () => {
   const [summary, setSummary] = useState<any>(null);
@@ -83,7 +83,7 @@ export const DashboardPage: React.FC = () => {
         </div>
         <div className="flex items-center space-x-2 shrink-0">
           <a
-            href="/uploads/traffic-sign-monitor.apk"
+            href={`${getApiBaseUrl()}/uploads/traffic-sign-monitor.apk`}
             download="traffic-sign-monitor.apk"
             className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition shadow-md shadow-emerald-600/30 flex items-center space-x-1.5"
           >

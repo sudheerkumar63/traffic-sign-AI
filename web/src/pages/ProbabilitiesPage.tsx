@@ -5,7 +5,7 @@ import {
 import { 
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid 
 } from 'recharts';
-import { api } from '../api/client';
+import { api, getApiBaseUrl } from '../api/client';
 
 export const ProbabilitiesPage: React.FC = () => {
   const [selectedClassId, setSelectedClassId] = useState<number>(14); // Stop
@@ -16,7 +16,7 @@ export const ProbabilitiesPage: React.FC = () => {
   const fetchProbabilities = async (cid: number) => {
     setLoading(true);
     try {
-      const resp = await fetch(`/dataset/class_${cid}.png`);
+      const resp = await fetch(`${getApiBaseUrl()}/dataset/class_${cid}.png`);
       const blob = await resp.blob();
       const reader = new FileReader();
       reader.onloadend = async () => {

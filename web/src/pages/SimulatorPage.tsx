@@ -3,7 +3,7 @@ import {
   Sliders, CloudRain, CloudFog, Sun, FastForward, Moon, 
   Volume2, Sparkles, RefreshCw, AlertTriangle, ArrowRight, CheckCircle2, Shield
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, getApiBaseUrl } from '../api/client';
 
 const PRESETS = [
   { id: 'clear', name: 'Clear Weather', icon: Sun },
@@ -52,7 +52,7 @@ export const SimulatorPage: React.FC = () => {
     setError(null);
     try {
       // Fetch clean benchmark thumbnail
-      const resp = await fetch(`/dataset/class_${inputClassId}.png`);
+      const resp = await fetch(`${getApiBaseUrl()}/dataset/class_${inputClassId}.png`);
       const blob = await resp.blob();
       const reader = new FileReader();
       
