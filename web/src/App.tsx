@@ -22,6 +22,7 @@ import { WeatherPage } from './pages/WeatherPage';
 import { ExperimentsPage } from './pages/ExperimentsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SystemCheckPage } from './pages/SystemCheckPage';
+import { BenchmarkPage } from './pages/BenchmarkPage';
 
 export const App: React.FC = () => {
   return (
@@ -41,6 +42,7 @@ export const App: React.FC = () => {
             <Route path="/degradation" element={<DegradationPage />} />
             <Route path="/adaptation" element={<AdaptationPage />} />
             <Route path="/safety" element={<SafetyPage />} />
+            <Route path="/benchmark" element={<BenchmarkPage />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/dataset" element={<DatasetPage />} />

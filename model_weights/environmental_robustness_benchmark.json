@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "description": "Environmental Robustness & Degradation Benchmark",
+    "device": "CPU"
+  },
+  "synthetic_environmental_suites": {
+    "val_clear": {
+      "total_images": 43,
+      "cnn_correct": 9,
+      "cnn_accuracy": 0.2093,
+      "yolo_correct": 9,
+      "yolo_accuracy": 0.2093
+    },
+    "val_rain": {
+      "total_images": 43,
+      "cnn_correct": 10,
+      "cnn_accuracy": 0.2326,
+      "yolo_correct": 7,
+      "yolo_accuracy": 0.1628
+    },
+    "val_fog": {
+      "total_images": 43,
+      "cnn_correct": 3,
+      "cnn_accuracy": 0.0698,
+      "yolo_correct": 2,
+      "yolo_accuracy": 0.0465
+    },
+    "val_glare": {
+      "total_images": 43,
+      "cnn_correct": 1,
+      "cnn_accuracy": 0.0233,
+      "yolo_correct": 2,
+      "yolo_accuracy": 0.0465
+    },
+    "val_blur": {
+      "total_images": 43,
+      "cnn_correct": 8,
+      "cnn_accuracy": 0.186,
+      "yolo_correct": 9,
+      "yolo_accuracy": 0.2093
+    },
+    "val_lowlight": {
+      "total_images": 43,
+      "cnn_correct": 9,
+      "cnn_accuracy": 0.2093,
+      "yolo_correct": 8,
+      "yolo_accuracy": 0.186
+    }
+  },
+  "realistic_photographic_degradations": {
+    "clean": {
+      "sample_size": 600,
+      "cnn_accuracy": 0.985,
+      "yolo_accuracy": 0.865,
+      "accuracy_retention_cnn": 1.0,
+      "accuracy_retention_yolo": 1.0
+    },
+    "defocus_blur": {
+      "sample_size": 600,
+      "cnn_accuracy": 0.7217,
+      "yolo_accuracy": 0.5717,
+      "accuracy_retention_cnn": 0.7327,
+      "accuracy_retention_yolo": 0.6609
+    },
+    "motion_blur": {
+      "sample_size": 600,
+      "cnn_accuracy": 0.785,
+      "yolo_accuracy": 0.4983,
+      "accuracy_retention_cnn": 0.797,
+      "accuracy_retention_yolo": 0.5761
+    },
+    "fog": {
+      "sample_size": 600,
+      "cnn_accuracy": 0.8767,
+      "yolo_accuracy": 0.74,
+      "accuracy_retention_cnn": 0.89,
+      "accuracy_retention_yolo": 0.8555
+    },
+    "low_light": {
+      "sample_size": 600,
+      "cnn_accuracy": 0.6883,
+      "yolo_accuracy": 0.5233,
+      "accuracy_retention_cnn": 0.6988,
+      "accuracy_retention_yolo": 0.605
+    },
+    "sensor_noise": {
+      "sample_size": 600,
+      "cnn_accuracy": 0.8767,
+      "yolo_accuracy": 0.52,
+      "accuracy_retention_cnn": 0.89,
+      "accuracy_retention_yolo": 0.6012
+    }
+  }
+}

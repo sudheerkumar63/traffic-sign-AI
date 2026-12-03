@@ -1,0 +1,11 @@
+{
+  "model_type": "Ultralytics YOLO11n-cls",
+  "base_model": "yolo11n-cls.pt",
+  "epochs": 3,
+  "imgsz": 64,
+  "batch_size": 128,
+  "device": "CPU",
+  "training_time_seconds": 320.04,
+  "target_weights": "C:\\Users\\sudhe\\Desktop\\traffic sign monitor\\model_weights\\yolo11n_gtsrb_best.pt",
+  "weights_size_bytes": 3291330
+}

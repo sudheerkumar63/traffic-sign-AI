@@ -4,6 +4,7 @@ Deep Learning Model Degradation Detection and Adaptation for Traffic Sign Recogn
 """
 
 import os
+import sys
 import io
 import time
 import json
@@ -78,8 +79,31 @@ class SystemState:
         self.last_known_weather: str = "Clear"
         self.last_ws_db_record_time: float = 0.0
         self.reference_features: Optional[np.ndarray] = None  # For traffic-sign validator
+        self.yolo_model: Optional[Any] = None
+        self.yolo_checkpoint_path = os.path.join("model_weights", "yolo11n_gtsrb_best.pt")
 
 state = SystemState()
+
+def load_yolo_model():
+    """Loads trained YOLO11n-cls model if available."""
+    try:
+        if os.path.exists(state.yolo_checkpoint_path):
+            os.environ["YOLO_CONFIG_DIR"] = os.path.abspath(".yolo_config")
+            venv_yolo = os.path.join(os.path.abspath("."), ".venv-yolo", "Lib", "site-packages")
+            if os.path.exists(venv_yolo) and venv_yolo not in sys.path:
+                sys.path.append(venv_yolo)
+            from ultralytics import YOLO
+            state.yolo_model = YOLO(state.yolo_checkpoint_path)
+            print(f"[Backend] Successfully loaded YOLO11n-cls from {state.yolo_checkpoint_path}")
+        else:
+            print(f"[Backend Warning] YOLO checkpoint not found at {state.yolo_checkpoint_path}")
+    except Exception as e:
+        print(f"[Backend Warning] Failed to load YOLO model: {e}")
+
+def get_yolo_model():
+    if state.yolo_model is None:
+        load_yolo_model()
+    return state.yolo_model
 
 def load_active_model():
     """Loads active PyTorch model weights or creates initialized model."""
@@ -158,6 +182,8 @@ def run_system_initialization():
         
     print("[Startup] Loading active PyTorch CNN...")
     load_active_model()
+    print("[Startup] Loading Ultralytics YOLO11n-cls...")
+    load_yolo_model()
     print("[Startup] System is ready.")
 
 @app.on_event("startup")
@@ -812,6 +838,180 @@ def enhance_image_endpoint(
                 enhanced_quality["metrics"]["contrast_std"] - 
                 orig_quality["metrics"]["contrast_std"], 2
             )
+        }
+    }
+
+# --- Live CNN vs YOLO Benchmark Comparison Endpoint (Live Image-Based Evaluation) ---
+@app.post("/api/benchmark/compare")
+async def compare_cnn_vs_yolo_endpoint(
+    file: Optional[UploadFile] = File(None),
+    image_base64: Optional[str] = Form(None),
+    ground_truth_class_id: Optional[int] = Form(None)
+):
+    """
+    Live Image-Based CNN vs YOLO Comparison Endpoint.
+    Sends the exact same uploaded image to both TrafficSignCNN and YOLO11n-cls.
+    Preserves each model's original preprocessing (CNN: 48x48 normalized, YOLO: 64x64).
+    Validates traffic signs, rejecting non-traffic-sign images.
+    """
+    if file and hasattr(file, "file"):
+        contents = await file.read()
+        nparr = np.frombuffer(contents, np.uint8)
+        bgr_img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+    elif image_base64:
+        bgr_img = base64_to_cv2(image_base64)
+    else:
+        raise HTTPException(status_code=400, detail="Provide an image file (JPG/PNG) or base64 data.")
+
+    if bgr_img is None:
+        raise HTTPException(status_code=400, detail="Failed to decode image.")
+
+    if state.model is None:
+        raise HTTPException(status_code=503, detail="TrafficSignCNN model is not loaded.")
+
+    yolo_model = get_yolo_model()
+    if yolo_model is None:
+        raise HTTPException(status_code=503, detail="YOLO11n-cls model checkpoint not found.")
+
+    gt_provided = ground_truth_class_id is not None and 0 <= ground_truth_class_id <= 42
+    gt_name = GTSRB_CLASSES.get(ground_truth_class_id) if gt_provided else None
+
+    # Step 1: Strict Traffic Sign Validation
+    val_result = detect_and_validate_all_signs(
+        bgr_img, state.model, state.reference_features, state.device
+    )
+
+    if not val_result.get("is_traffic_sign", False):
+        return {
+            "status": "NOT_A_TRAFFIC_SIGN",
+            "is_traffic_sign": False,
+            "message": "The uploaded image is not a recognized traffic sign or cannot be classified reliably.",
+            "readability_warning": "Non-traffic-sign object or insufficient sign features detected.",
+            "image_preview_base64": cv2_to_base64(bgr_img),
+            "ground_truth": {
+                "provided": gt_provided,
+                "class_id": ground_truth_class_id if gt_provided else None,
+                "class_name": gt_name
+            },
+            "cnn": None,
+            "yolo": None,
+            "comparison": None
+        }
+
+    # Step 2: Determine sign patch
+    primary_detection = val_result["detections"][0] if val_result.get("detections") else None
+    if primary_detection and primary_detection.get("detection_method") != "full_image_eval":
+        eval_patch = primary_detection["cropped_bgr"]
+    else:
+        eval_patch = bgr_img
+
+    rgb_patch = cv2.cvtColor(eval_patch, cv2.COLOR_BGR2RGB)
+    pil_img = Image.fromarray(rgb_patch)
+
+    # Step 3: TrafficSignCNN Inference (48x48 + GTSRB normalization)
+    cnn_tf = get_inference_transform()
+    t_cnn_start = time.perf_counter()
+    cnn_tensor = cnn_tf(pil_img).unsqueeze(0).to(state.device)
+    with torch.no_grad():
+        cnn_logits = state.model(cnn_tensor)
+        cnn_probs = F.softmax(cnn_logits, dim=1)
+    cnn_latency_ms = round((time.perf_counter() - t_cnn_start) * 1000.0, 2)
+
+    probs_np = cnn_probs.cpu().numpy()[0]
+    cnn_pred_id = int(np.argmax(probs_np))
+    cnn_conf = float(probs_np[cnn_pred_id])
+
+    cnn_top5_vals, cnn_top5_ids = torch.topk(cnn_probs, k=min(5, NUM_CLASSES), dim=1)
+    cnn_top5 = []
+    for val, idx in zip(cnn_top5_vals[0].cpu().numpy(), cnn_top5_ids[0].cpu().numpy()):
+        cid = int(idx)
+        cnn_top5.append({
+            "class_id": cid,
+            "class_name": GTSRB_CLASSES.get(cid, f"Class {cid}"),
+            "category": CLASS_CATEGORIES.get(cid, "General"),
+            "probability": round(float(val), 4),
+            "percentage": round(float(val) * 100, 2)
+        })
+
+    # Step 4: Ultralytics YOLO11n-cls Inference (64x64)
+    t_yolo_start = time.perf_counter()
+    yolo_results = yolo_model.predict(pil_img, imgsz=64, device="cpu", verbose=False)
+    yolo_latency_ms = round((time.perf_counter() - t_yolo_start) * 1000.0, 2)
+
+    yolo_probs = yolo_results[0].probs
+    yolo_pred_id = int(yolo_probs.top1)
+    yolo_conf = float(yolo_probs.top1conf.item() if hasattr(yolo_probs, "top1conf") else yolo_probs.data[yolo_pred_id].item())
+
+    yolo_top5 = []
+    top5_indices = [int(idx) for idx in yolo_probs.top5]
+    for cid in top5_indices:
+        prob = float(yolo_probs.data[cid].item())
+        yolo_top5.append({
+            "class_id": cid,
+            "class_name": GTSRB_CLASSES.get(cid, f"Class {cid}"),
+            "category": CLASS_CATEGORIES.get(cid, "General"),
+            "probability": round(prob, 4),
+            "percentage": round(prob * 100, 2)
+        })
+
+    # Step 5: Automated Comparison Logic
+    same_pred = (cnn_pred_id == yolo_pred_id)
+    conf_diff = round(abs(cnn_conf - yolo_conf) * 100, 2)
+    higher_conf_model = "TrafficSignCNN" if cnn_conf >= yolo_conf else "YOLO11n-cls"
+    lat_diff = round(abs(cnn_latency_ms - yolo_latency_ms), 2)
+    faster_model = "TrafficSignCNN" if cnn_latency_ms <= yolo_latency_ms else "YOLO11n-cls"
+
+    cnn_correct = (cnn_pred_id == ground_truth_class_id) if gt_provided else None
+    yolo_correct = (yolo_pred_id == ground_truth_class_id) if gt_provided else None
+
+    if same_pred:
+        agreement_text = f"Both models agree on '{GTSRB_CLASSES.get(cnn_pred_id, f'Class {cnn_pred_id}')}'."
+    else:
+        agreement_text = f"Models disagree: CNN predicts '{GTSRB_CLASSES.get(cnn_pred_id)}' ({round(cnn_conf*100, 1)}%) while YOLO predicts '{GTSRB_CLASSES.get(yolo_pred_id)}' ({round(yolo_conf*100, 1)}%)."
+
+    summary_text = f"{agreement_text} {faster_model} was faster by {lat_diff} ms."
+
+    return {
+        "status": "SUCCESS",
+        "is_traffic_sign": True,
+        "message": "Both models evaluated the image successfully.",
+        "image_preview_base64": cv2_to_base64(eval_patch),
+        "ground_truth": {
+            "provided": gt_provided,
+            "class_id": ground_truth_class_id if gt_provided else None,
+            "class_name": gt_name
+        },
+        "cnn": {
+            "model_name": "TrafficSignCNN",
+            "input_resolution": "48×48",
+            "predicted_class_id": cnn_pred_id,
+            "predicted_class_name": GTSRB_CLASSES.get(cnn_pred_id, f"Class {cnn_pred_id}"),
+            "category": CLASS_CATEGORIES.get(cnn_pred_id, "General"),
+            "confidence": round(cnn_conf, 4),
+            "confidence_percentage": round(cnn_conf * 100, 2),
+            "latency_ms": cnn_latency_ms,
+            "top5": cnn_top5,
+            "is_correct": cnn_correct
+        },
+        "yolo": {
+            "model_name": "YOLO11n-cls",
+            "input_resolution": "64×64",
+            "predicted_class_id": yolo_pred_id,
+            "predicted_class_name": GTSRB_CLASSES.get(yolo_pred_id, f"Class {yolo_pred_id}"),
+            "category": CLASS_CATEGORIES.get(yolo_pred_id, "General"),
+            "confidence": round(yolo_conf, 4),
+            "confidence_percentage": round(yolo_conf * 100, 2),
+            "latency_ms": yolo_latency_ms,
+            "top5": yolo_top5,
+            "is_correct": yolo_correct
+        },
+        "comparison": {
+            "same_prediction": same_pred,
+            "confidence_difference_percentage": conf_diff,
+            "higher_confidence_model": higher_conf_model,
+            "latency_difference_ms": lat_diff,
+            "faster_model": faster_model,
+            "summary": summary_text
         }
     }
 

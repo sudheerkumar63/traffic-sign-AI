@@ -130,7 +130,13 @@ export const api = {
 
   // Dataset Management
   getClasses: () => apiFetch<any>("/api/dataset/classes"),
-  getDatasetStats: () => apiFetch<any>("/api/dataset/stats")
+  getDatasetStats: () => apiFetch<any>("/api/dataset/stats"),
+
+  // Benchmark Live Comparison
+  compareModels: (formData: FormData) =>
+    apiFetch<any>("/api/benchmark/compare", { method: "POST", body: formData }),
+  compareModelsJson: (data: { image_base64: string; ground_truth_class_id?: number | null }) =>
+    apiFetch<any>("/api/benchmark/compare", { method: "POST", body: JSON.stringify(data) })
 };
 
 export const createLiveWebSocket = (): WebSocket => {

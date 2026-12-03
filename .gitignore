@@ -35,10 +35,11 @@ uploads/*.exe
 traffic-sign-ai.apk
 traffic-sign-monitor.apk
 
-# Raw GTSRB bulk training dataset archives (1.2GB)
+# Raw GTSRB bulk training dataset archives (1.2GB) & derived YOLO splits
 dataset/downloads/
 dataset/gtsrb_official/
 dataset/train/
+dataset/yolo_gtsrb/
 
 # Python
 __pycache__/
@@ -49,6 +50,10 @@ __pycache__/
 env/
 venv/
 .venv/
+.venv-yolo/
+.yolo_config/
+runs/
+yolo11n-cls.pt
 ENV/
 build/
 develop-eggs/

@@ -3,7 +3,8 @@ import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, Eye, Video, Sparkles, Sliders, BarChart3, 
   TrendingDown, AlertTriangle, GitPullRequest, ShieldAlert, LineChart, 
-  History, Database, Box, CloudSun, FlaskConical, Settings, CheckCircle2
+  History, Database, Box, CloudSun, FlaskConical, Settings, CheckCircle2,
+  Scale
 } from 'lucide-react';
 
 interface NavSection {
@@ -40,6 +41,7 @@ const navSections: NavSection[] = [
   {
     title: 'Analytics & Management',
     items: [
+      { name: 'Model Benchmark (CNN vs YOLO)', path: '/benchmark', icon: Scale, badge: '98.4%' },
       { name: 'Performance Analytics', path: '/analytics', icon: LineChart },
       { name: 'Prediction History', path: '/history', icon: History },
       { name: 'GTSRB Dataset (43 Cls)', path: '/dataset', icon: Database },
