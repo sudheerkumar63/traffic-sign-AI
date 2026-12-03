@@ -88,11 +88,18 @@ def load_yolo_model():
     """Loads trained YOLO11n-cls model if available."""
     try:
         if os.path.exists(state.yolo_checkpoint_path):
-            os.environ["YOLO_CONFIG_DIR"] = os.path.abspath(".yolo_config")
-            venv_yolo = os.path.join(os.path.abspath("."), ".venv-yolo", "Lib", "site-packages")
-            if os.path.exists(venv_yolo) and venv_yolo not in sys.path:
-                sys.path.append(venv_yolo)
-            from ultralytics import YOLO
+            yolo_cfg_dir = os.path.abspath(os.getenv("YOLO_CONFIG_DIR", ".yolo_config"))
+            os.makedirs(yolo_cfg_dir, exist_ok=True)
+            os.environ["YOLO_CONFIG_DIR"] = yolo_cfg_dir
+            try:
+                from ultralytics import YOLO
+            except ImportError:
+                if os.getenv("ENVIRONMENT", "development").strip().lower() == "production":
+                    raise
+                venv_yolo = os.path.join(os.path.abspath("."), ".venv-yolo", "Lib", "site-packages")
+                if os.path.exists(venv_yolo) and venv_yolo not in sys.path:
+                    sys.path.append(venv_yolo)
+                from ultralytics import YOLO
             state.yolo_model = YOLO(state.yolo_checkpoint_path)
             print(f"[Backend] Successfully loaded YOLO11n-cls from {state.yolo_checkpoint_path}")
         else:
@@ -142,11 +149,32 @@ async def lifespan(app: FastAPI):
 
 app.router.lifespan_context = lifespan
 
+def get_cors_origins() -> List[str]:
+    """Parse CORS_ORIGINS; restrict production to explicit HTTPS origins (no wildcard)."""
+    is_prod = os.getenv("ENVIRONMENT", "development").strip().lower() == "production"
+    raw = os.getenv("CORS_ORIGINS", "").strip()
+    parsed = [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+    if is_prod:
+        return [
+            origin for origin in parsed
+            if origin != "*" and origin.lower().startswith("https://")
+        ]
+    if parsed:
+        return [origin for origin in parsed if origin != "*"]
+    return [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
+
+
 # CORS setup
+_cors_origins = get_cors_origins()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=_cors_origins,
+    allow_credentials=bool(_cors_origins),
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -258,6 +286,7 @@ class SyncBatchRequest(BaseModel):
     records: List[OfflineSyncRecord]
 
 # --- Health & Connection Testing (Requirement 12 & 13) ---
+@app.get("/health")
 @app.get("/api/health")
 def health_check(db: Session = Depends(get_db)):
     state.last_successful_request = datetime.datetime.now(datetime.timezone.utc).isoformat()

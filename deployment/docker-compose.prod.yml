@@ -50,7 +50,8 @@ services:
     restart: unless-stopped
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER:-traffic_user}:${POSTGRES_PASSWORD:-traffic_secure_password_2026}@db:5432/${POSTGRES_DB:-traffic_sign_db}
-      - JWT_SECRET=${JWT_SECRET:-tsr_production_jwt_secret_key_8849204910283}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set in production}
+      - CORS_ORIGINS=${CORS_ORIGINS:-https://localhost}
       - PORT=8000
       - ENVIRONMENT=production
     volumes:

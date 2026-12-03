@@ -23,6 +23,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir \
     torch torchvision --index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir \
+    ultralytics==8.4.218 \
     fastapi==0.115.5 \
     uvicorn[standard]==0.32.1 \
     sqlalchemy==2.0.36 \
@@ -45,8 +46,8 @@ COPY database/ /app/database/
 COPY model_weights/ /app/model_weights/
 COPY dataset/ /app/dataset/
 
-# Create runtime directories
-RUN mkdir -p /app/uploads /app/data
+# Create runtime directories (including writable Ultralytics config dir)
+RUN mkdir -p /app/uploads /app/data /app/.yolo_config
 
 # Expose FastAPI backend port
 EXPOSE 8000

@@ -21,12 +21,12 @@ services:
         fromDatabase:
           name: traffic-sign-db
           property: connectionString
-      - key: JWT_SECRET
+      - key: JWT_SECRET_KEY
         generateValue: true
       - key: ENVIRONMENT
         value: production
       - key: CORS_ORIGINS
-        value: "*"
+        value: "https://traffic-sign-web.onrender.com"
 
   # 2. React Production Web Service (Nginx SPA + Reverse Proxy)
   - type: web

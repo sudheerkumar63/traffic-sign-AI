@@ -5,7 +5,7 @@ import {
   ShieldCheck, AlertTriangle, ArrowRight, X,
   Volume2, VolumeX, Mic, MicOff
 } from 'lucide-react';
-import { api, createLiveWebSocket } from '../api/client';
+import { api, createLiveWebSocket, getApiBaseUrl } from '../api/client';
 import { FourViewComparison } from '../components/FourViewComparison';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -280,7 +280,7 @@ export const LiveCameraPage: React.FC = () => {
         let res: any;
         try {
           res = await fetch(
-            (localStorage.getItem('backend_url') || '') + '/api/camera/live-detect',
+            `${getApiBaseUrl()}/api/camera/live-detect`,
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },

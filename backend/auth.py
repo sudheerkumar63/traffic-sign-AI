@@ -9,6 +9,7 @@ Supports:
 
 import os
 import time
+import secrets
 import hashlib
 import hmac
 import jwt
@@ -20,9 +21,34 @@ from sqlalchemy.orm import Session
 from database.connection import get_db
 from database.models import User
 
-SECRET_KEY = os.getenv("JWT_SECRET_KEY", "traffic-sign-monitor-super-secure-key-2026")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_SECONDS = 86400 * 7  # 7 days
+_DEV_EPHEMERAL_SECRET = secrets.token_hex(32)
+_DISALLOWED_DEFAULT_PASSWORDS = {"admin123", "operator123", "password", "123456", "admin"}
+
+
+def is_production_env() -> bool:
+    return os.getenv("ENVIRONMENT", "development").strip().lower() == "production"
+
+
+def get_jwt_secret_key() -> str:
+    """Resolve JWT signing key; require explicit strong secret in production."""
+    secret = os.getenv("JWT_SECRET_KEY", "").strip()
+    if secret:
+        if is_production_env() and len(secret) < 16:
+            raise RuntimeError(
+                "JWT_SECRET_KEY must be at least 16 characters in production."
+            )
+        return secret
+    if is_production_env():
+        raise RuntimeError(
+            "JWT_SECRET_KEY environment variable is required in production."
+        )
+    return _DEV_EPHEMERAL_SECRET
+
+
+# Fail fast at startup in production if JWT_SECRET_KEY is missing or weak
+SECRET_KEY = get_jwt_secret_key()
 
 security = HTTPBearer(auto_error=False)
 
@@ -45,7 +71,7 @@ def create_access_token(data: dict, expires_delta: Optional[int] = None) -> str:
     to_encode = data.copy()
     expire = time.time() + (expires_delta if expires_delta else ACCESS_TOKEN_EXPIRE_SECONDS)
     to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return jwt.encode(to_encode, get_jwt_secret_key(), algorithm=ALGORITHM)
 
 def get_current_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
@@ -55,7 +81,7 @@ def get_current_user(
         return None
     token = credentials.credentials
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, get_jwt_secret_key(), algorithms=[ALGORITHM])
         username: str = payload.get("sub")
         if username is None:
             return None
@@ -83,7 +109,34 @@ def require_admin(current_user: User = Depends(require_auth)) -> User:
     return current_user
 
 def seed_default_admin(db: Session):
-    """Seed default administrator and operator accounts if no users exist."""
+    """Seed accounts safely: dev defaults locally, explicit env-provisioned admin in production."""
+    if is_production_env():
+        admin_username = os.getenv("ADMIN_USERNAME", "").strip()
+        admin_password = os.getenv("ADMIN_PASSWORD", "")
+        admin_email = os.getenv("ADMIN_EMAIL", "admin@trafficsign.ai").strip()
+
+        if not admin_username or not admin_password:
+            print("[Auth] Production mode: skipping default dev account seeding.")
+            return
+
+        if len(admin_password) < 12 or admin_password.lower() in _DISALLOWED_DEFAULT_PASSWORDS:
+            raise RuntimeError(
+                "ADMIN_PASSWORD in production must be at least 12 characters and not a default password."
+            )
+
+        existing = db.query(User).filter(User.username == admin_username).first()
+        if not existing:
+            db.add(User(
+                username=admin_username,
+                email=admin_email,
+                hashed_password=hash_password(admin_password),
+                role="admin",
+                is_active=True
+            ))
+            db.commit()
+            print(f"[Auth] Provisioned production admin account '{admin_username}'.")
+        return
+
     admin_user = db.query(User).filter(User.username == "admin").first()
     if not admin_user:
         admin = User(

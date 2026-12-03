@@ -4,7 +4,7 @@ import {
   Info, ShieldCheck, Layers, Upload, AlertTriangle, 
   AlertCircle, RefreshCw, Check, XCircle, Sparkles, Image as ImageIcon
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, getApiBaseUrl } from '../api/client';
 
 interface BenchmarkFigure {
   id: string;
@@ -247,7 +247,7 @@ export const BenchmarkPage: React.FC = () => {
       setCompareError(null);
       setCompareResult(null);
 
-      const resp = await fetch(samplePath);
+      const resp = await fetch(`${getApiBaseUrl()}${samplePath}`);
       if (!resp.ok) {
         throw new Error(`Failed to load preset image: ${resp.statusText}`);
       }

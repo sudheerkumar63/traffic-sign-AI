@@ -1,0 +1,186 @@
+name: Docker Production Verification
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'database/**'
+      - 'ml/**'
+      - 'model_weights/**'
+      - 'web/**'
+      - 'deployment/**'
+      - 'requirements.txt'
+      - 'render.yaml'
+      - 'railway.json'
+      - '.github/workflows/docker-production-verification.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  docker-build-and-smoke-test:
+    name: Build & Verify Production Docker Images
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Backend Production Image (push=false)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deployment/Dockerfile.backend
+          push: false
+          load: true
+          tags: traffic-sign-backend:ci-test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build Frontend Production Image (push=false)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deployment/Dockerfile.web
+          push: false
+          load: true
+          tags: traffic-sign-web:ci-test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify Backend Driver & Production Fail-Fast Guards
+        run: |
+          set -euo pipefail
+          docker run --rm traffic-sign-backend:ci-test \
+            python -c "import psycopg2, ultralytics, torch; print('Drivers OK:', psycopg2.__version__, ultralytics.__version__, torch.__version__)"
+
+          # Verify missing JWT_SECRET_KEY fails in production
+          if docker run --rm -e ENVIRONMENT=production traffic-sign-backend:ci-test \
+            python -c "import backend.main" >/dev/null 2>&1; then
+            echo "ERROR: Expected startup failure when JWT_SECRET_KEY is missing in production"
+            exit 1
+          fi
+
+          # Verify missing DATABASE_URL fails in production
+          TEMP_SECRET="$(openssl rand -hex 32)"
+          if docker run --rm -e ENVIRONMENT=production -e JWT_SECRET_KEY="$TEMP_SECRET" \
+            traffic-sign-backend:ci-test python -c "import database.connection" >/dev/null 2>&1; then
+            echo "ERROR: Expected startup failure when DATABASE_URL is missing in production"
+            exit 1
+          fi
+          echo "Production fail-fast guards verified."
+
+      - name: Start Disposable PostgreSQL, Backend, and Frontend Containers
+        run: |
+          set -euo pipefail
+          docker network create ci-net
+
+          docker run -d --name ci-postgres --network ci-net --network-alias db \
+            -e POSTGRES_USER=ci_user \
+            -e POSTGRES_PASSWORD=ci_disposable_db_pass \
+            -e POSTGRES_DB=traffic_sign_ci \
+            postgres:16-alpine
+
+          for i in $(seq 1 30); do
+            if docker exec ci-postgres pg_isready -U ci_user -d traffic_sign_ci >/dev/null 2>&1; then
+              echo "PostgreSQL ready."
+              break
+            fi
+            if [ "$i" -eq 30 ]; then
+              echo "ERROR: PostgreSQL failed to become ready."
+              docker logs ci-postgres
+              exit 1
+            fi
+            sleep 1
+          done
+
+          TEMP_JWT_SECRET="$(openssl rand -hex 32)"
+          docker run -d --name ci-backend --network ci-net --network-alias backend \
+            -p 8000:8000 \
+            -e ENVIRONMENT=production \
+            -e DATABASE_URL=postgresql://ci_user:ci_disposable_db_pass@db:5432/traffic_sign_ci \
+            -e JWT_SECRET_KEY="$TEMP_JWT_SECRET" \
+            -e CORS_ORIGINS=https://traffic-sign-web.example.com \
+            -e PORT=8000 \
+            traffic-sign-backend:ci-test
+
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then
+              echo "Backend container healthy."
+              break
+            fi
+            if [ "$i" -eq 45 ]; then
+              echo "Backend failed to become healthy."
+              docker logs ci-backend
+              exit 1
+            fi
+            sleep 2
+          done
+
+          docker run -d --name ci-web --network ci-net -p 8080:80 traffic-sign-web:ci-test
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8080/ >/dev/null 2>&1; then
+              echo "Frontend Nginx container healthy."
+              break
+            fi
+            if [ "$i" -eq 15 ]; then
+              echo "ERROR: Frontend Nginx container failed to become ready."
+              docker logs ci-web
+              exit 1
+            fi
+            sleep 1
+          done
+
+      - name: Run Backend & Model Inference Smoke Tests
+        run: |
+          set -euo pipefail
+          curl -fsS http://127.0.0.1:8000/health | python3 -c "import sys,json; d=json.load(sys.stdin); assert d['status']=='healthy' and d['database_connected'] and d['model_loaded'], d"
+          curl -fsS http://127.0.0.1:8000/api/health | python3 -c "import sys,json; d=json.load(sys.stdin); assert d['status']=='healthy', d"
+
+          # Verify PostgreSQL tables were initialized by backend startup
+          docker exec ci-postgres psql -U ci_user -d traffic_sign_ci -tAc "SELECT to_regclass('public.users');" | grep -qx "users"
+
+          # Valid sign comparison (CNN + YOLO)
+          curl -fsS -F "file=@dataset/val_clear/cls_14.jpg" http://127.0.0.1:8000/api/benchmark/compare | \
+            python3 -c "import sys,json; d=json.load(sys.stdin); assert d['status']=='SUCCESS' and d['cnn'] and d['yolo'], d; assert d['cnn']['predicted_class_id'] is not None and d['yolo']['predicted_class_id'] is not None, d; print('Compare OK:', d['cnn']['predicted_class_id'], d['yolo']['predicted_class_id'])"
+
+          # Non-sign rejection
+          curl -fsS -F "file=@dataset/sample_non_sign.jpg" http://127.0.0.1:8000/api/benchmark/compare | \
+            python3 -c "import sys,json; d=json.load(sys.stdin); assert d['status']=='NOT_A_TRAFFIC_SIGN' and d['is_traffic_sign'] is False, d"
+
+          # Invalid image bytes -> HTTP 400
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" -F "file=@README.md" http://127.0.0.1:8000/api/benchmark/compare)
+          test "$STATUS" = "400"
+          echo "Backend & dual-model inference smoke tests passed."
+
+      - name: Run Frontend & Nginx Proxy Smoke Tests
+        run: |
+          set -euo pipefail
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/benchmark)" = "200"
+
+          for fig in \
+            fig1_overall_performance_comparison.png \
+            fig2_per_class_accuracy_comparison.png \
+            fig3_side_by_side_confusion_matrices.png \
+            fig4_environmental_robustness_comparison.png \
+            fig5_efficiency_pareto_frontier.png; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/benchmark_figures/$fig)" = "200"
+          done
+
+          # Nginx -> Backend reverse proxy verification
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/health)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/health)" = "200"
+          echo "Frontend & Nginx proxy smoke tests passed."
+
+      - name: Cleanup CI Containers and Network
+        if: always()
+        run: |
+          docker rm -f ci-web ci-backend ci-postgres >/dev/null 2>&1 || true
+          docker network rm ci-net >/dev/null 2>&1 || true
